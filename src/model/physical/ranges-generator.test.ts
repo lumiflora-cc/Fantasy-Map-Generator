@@ -1,19 +1,16 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { Ranges } from "./ranges-generator";
 
-/** Two hills of three cells each, joined by one cell of the given height, on a world wide enough for their names */
-function twoHills(saddle: number): void {
-  const heights = [80, 85, 80, saddle, 80, 85, 80, 0, 0];
-  const neighbours = [[1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5], [], []];
-  // the last two cells are empty ground far off: they set the width of the world, not a rise of ground
-  const positions = [100, 101, 102, 103, 104, 105, 106, 0, 1000].map(x => [x, 0]);
+/** A pack holding the given heights, joined as a line */
+function line(heights: number[]): void {
+  const neighbours = heights.map((_, index) => [index - 1, index + 1].filter(at => at >= 0 && at < heights.length));
   globalThis.pack = {
     ranges: [],
     cells: {
       i: heights.map((_, index) => index),
       h: heights,
       c: neighbours,
-      p: positions
+      p: heights.map((_, index) => [index, 0])
     }
   } as unknown as typeof globalThis.pack;
 }
@@ -23,20 +20,31 @@ describe("Ranges", () => {
     globalThis.pack = {} as typeof globalThis.pack;
   });
 
-  it("keeps two hills apart when a valley lies between them", () => {
-    twoHills(65); // above the mountain line, below the merge line
-
-    Ranges.generate();
-
-    expect(pack.ranges).toHaveLength(2);
-  });
-
-  it("reads two hills joined by high ground as one rise", () => {
-    twoHills(72); // the ground between them stays high
+  it("gives a small mass of ground one name, however many summits stand on it", () => {
+    // two hills of three cells each, joined by a col: barely enough ground for one name
+    line([80, 85, 80, 65, 80, 85, 80]);
 
     Ranges.generate();
 
     expect(pack.ranges).toHaveLength(1);
     expect(pack.ranges[0].cells).toHaveLength(7);
+    expect(pack.ranges[0].kind).toBe("range");
+  });
+
+  it("splits a mass long enough for several names into stretches of its own size", () => {
+    line(Array.from({ length: 210 }, () => 80));
+
+    Ranges.generate();
+
+    expect(pack.ranges).toHaveLength(3);
+    expect(pack.ranges.reduce((total, range) => total + range.cells.length, 0)).toBe(210);
+  });
+
+  it("names nothing where no ground reaches the mountain line", () => {
+    line([40, 45, 50, 55]);
+
+    Ranges.generate();
+
+    expect(pack.ranges).toHaveLength(0);
   });
 });

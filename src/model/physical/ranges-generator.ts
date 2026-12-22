@@ -36,15 +36,13 @@ export interface Range {
 
 /** The height a cell has to reach to belong to a rise of ground: the line a name reads a mountain at */
 const MOUNTAIN_LINE = 62;
-/** Two summits join as one range only where the ground between them stays above this line: a valley below it
- * separates them, however near they stand */
-const MERGE_LINE = 70;
+/** The ground one name can carry: a mass of mountain ground is read as about this many cells per range, so a chain
+ * long enough for several names takes several, and a mass of one name's worth takes one */
+const RANGE_CELLS = 70;
 /** A rise of fewer cells is a stray bump: no name is given to it */
 const MIN_CELLS = 3;
 /** How much longer than wide a rise has to be to read as a range rather than a mountain */
 const RANGE_RATIO = 2;
-/** The share of the map's longer side one rise spreads over before a chain beside it takes its own name */
-const SPAN_SHARE = 0.09;
 
 /** What a rise of ground is made of: the cells it takes, and how many summits stand within it */
 interface Rise {
@@ -117,40 +115,27 @@ class RangesModule {
     return this.gather(grouped);
   }
 
-  /** The summits' ground gathered into the rises a map can name: a chain of peaks that touch reads as one rise,
-   * and it takes in the chains beside it until it has spread as far as one name can carry */
+  /** The summits' ground gathered into the rises a map can name. The ground of a summit is the ground that drains to
+   * it, so its edges follow the ridges and valleys themselves; a rise then takes in the smaller ground beside it
+   * until it carries about RANGE_CELLS, which leaves a long chain of peaks with several names and one massif with one */
   private gather(grouped: Map<number, number[]>): Rise[] {
-    const { h, c, p } = pack.cells;
+    const { h, c } = pack.cells;
 
-    // the ground each summit holds, with the box it stands in
+    // the ground of each summit, and the summit it stands highest at
     const parts = [...grouped.values()].map(cells => {
       let peak = cells[0];
-      let minX = Infinity;
-      let minY = Infinity;
-      let maxX = -Infinity;
-      let maxY = -Infinity;
-      for (const cell of cells) {
-        const [x, y] = p[cell];
-        if (h[cell] > h[peak]) peak = cell;
-        minX = Math.min(minX, x);
-        maxX = Math.max(maxX, x);
-        minY = Math.min(minY, y);
-        maxY = Math.max(maxY, y);
-      }
-      return { cells, peak, minX, minY, maxX, maxY };
+      for (const cell of cells) if (h[cell] > h[peak]) peak = cell;
+      return { cells, peak };
     });
 
-    // which summit holds each high cell, and which summits stand beside which
+    // which summit's ground each high cell lies in, and which grounds stand beside which
     const home = new Map<number, number>();
     parts.forEach((part, index) => {
       for (const cell of part.cells) home.set(cell, index);
     });
     const beside = parts.map(() => new Set<number>());
     for (const [cell, index] of home) {
-      // only ground that stays high links two summits: a saddle lower than the merge line is a valley between them
-      if (h[cell] < MERGE_LINE) continue;
       for (const next of c[cell] ?? []) {
-        if (h[next] < MERGE_LINE) continue;
         const other = home.get(next);
         if (other === undefined || other === index) continue;
         beside[index].add(other);
@@ -158,32 +143,26 @@ class RangesModule {
       }
     }
 
-    // the tallest summit starts a rise, and the rises beside it join while the whole stays one range a map can name
+    // the tallest summit starts a rise, and the grounds beside it join while the rise has room for them
     const taken = new Uint8Array(parts.length);
     const byHeight = parts.map((_, index) => index).sort((a, b) => h[parts[b].peak] - h[parts[a].peak]);
-    const reach = this.mapSpan() * SPAN_SHARE;
     const rises: Rise[] = [];
 
     for (const start of byHeight) {
       if (taken[start]) continue;
       taken[start] = 1;
       const members = [start];
-      const box = { ...parts[start] };
+      let load = parts[start].cells.length;
       const queue = [start];
 
       while (queue.length) {
         const from = queue.shift()!;
         for (const next of beside[from]) {
           if (taken[next]) continue;
-          const part = parts[next];
-          const minX = Math.min(box.minX, part.minX);
-          const maxX = Math.max(box.maxX, part.maxX);
-          const minY = Math.min(box.minY, part.minY);
-          const maxY = Math.max(box.maxY, part.maxY);
-          if (Math.max(maxX - minX, maxY - minY) > reach) continue; // too far to be one name
+          if (load + parts[next].cells.length > RANGE_CELLS) continue; // no room for another ground
           taken[next] = 1;
           members.push(next);
-          Object.assign(box, { minX, minY, maxX, maxY });
+          load += parts[next].cells.length;
           queue.push(next);
         }
       }
@@ -193,22 +172,6 @@ class RangesModule {
     }
 
     return rises;
-  }
-
-  /** The longer side of the map's own ground, so a rise is read against the world it stands in */
-  private mapSpan(): number {
-    const { p } = pack.cells;
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (const [x, y] of p) {
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x);
-      minY = Math.min(minY, y);
-      maxY = Math.max(maxY, y);
-    }
-    return Math.max(maxX - minX, maxY - minY, 1);
   }
 
   /** What one rise of ground is, from the cells it takes and the summits standing in it */
