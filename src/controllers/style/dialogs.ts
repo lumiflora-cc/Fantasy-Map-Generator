@@ -283,7 +283,7 @@ export class PresetSelector {
       screenshot.src = `./images/style-presets/${name}.avif?v=${VERSION}`;
       image.append(screenshot);
     } else {
-      image.textContent = "custom";
+      image.textContent = t("Custom");
       const remove = document.createElement("button");
       remove.className = "remove icon-trash-empty";
       remove.dataset.tip = t("Remove");

@@ -1,4 +1,5 @@
 import { Controllers } from "@/controllers";
+import { getMarkerTypeLabel } from "@/data/id-labels";
 import { Icons } from "@/model/icons";
 import type { Marker } from "@/model/story/markers-generator";
 import { Markers } from "@/model/story/markers-generator";
@@ -6,6 +7,7 @@ import { Tags } from "@/model/tags";
 import { setMarkersFilter } from "@/renderers/draw-markers";
 import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
+import { markerName, placeName } from "@/services/place-names";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
@@ -191,7 +193,7 @@ function fillSelect(
 function populateFilters(): void {
   const states = pack.states
     .filter(state => !state.removed)
-    .map(state => ({ value: String(state.i), label: state.fullName || state.name }));
+    .map(state => ({ value: String(state.i), label: placeName(state.fullName || state.name) }));
   filterState.state = fillSelect(
     ensureEl<HTMLSelectElement>("markersFilterState"),
     t("All states"),
@@ -201,7 +203,7 @@ function populateFilters(): void {
 
   const cultures = pack.cultures
     .filter(culture => !culture.removed)
-    .map(culture => ({ value: String(culture.i), label: culture.name }));
+    .map(culture => ({ value: String(culture.i), label: placeName(culture.name) }));
   filterState.culture = fillSelect(
     ensureEl<HTMLSelectElement>("markersFilterCulture"),
     t("All cultures"),
@@ -211,7 +213,7 @@ function populateFilters(): void {
 
   const types = [...new Set(pack.markers.map(marker => marker.type))]
     .sort()
-    .map(type => ({ value: type, label: type }));
+    .map(type => ({ value: type, label: getMarkerTypeLabel(type) }));
   filterState.type = fillSelect(
     ensureEl<HTMLSelectElement>("markersFilterType"),
     t("All types"),
@@ -246,7 +248,7 @@ function populateMarkerTypeMenu(): void {
   const types = [{ type: "empty", icon: Icons.glyph("❓") }, ...Markers.getConfig()];
   types.forEach(({ icon, type }) => {
     const option = document.createElement("button");
-    option.innerHTML = `${iconHtml(icon)} ${type}`;
+    option.innerHTML = `${iconHtml(icon)} ${getMarkerTypeLabel(type)}`;
     menu.appendChild(option);
 
     option.addEventListener("click", () => {
@@ -315,11 +317,11 @@ function renderMarkersPage(view: TableView<Marker>): void {
   const lines = view.rows
     .map(({ i, type, icon, iconFill, iconStroke, name, pinned, lock, tags }) => {
       return /* html */ `
-        <div class="states" data-id=${i} data-name="${escapeHtml(name || "")}" data-type="${type}">
-          <div data-col="name" data-tip="${t("Marker name")}">${escapeHtml(name || "")}</div>
+        <div class="states" data-id=${i} data-name="${escapeHtml(markerName(name))}" data-type="${type}">
+          <div data-col="name" data-tip="${t("Marker name")}">${escapeHtml(markerName(name))}</div>
           <div data-col="type">
             <span data-tip="${t("Marker icon")}" style="display: inline-flex; width: 1.2em">${Icons.html(icon, { fill: iconFill, stroke: iconStroke })}</span>
-            <span data-tip="${t("Marker type")}">${type}</span>
+            <span data-tip="${t("Marker type")}">${getMarkerTypeLabel(type)}</span>
           </div>
           <div data-col="tags">
             <input

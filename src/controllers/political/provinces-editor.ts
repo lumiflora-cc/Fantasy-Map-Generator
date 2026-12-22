@@ -9,6 +9,7 @@ import {
   treemap
 } from "d3";
 import { Controllers } from "@/controllers";
+import { getFormLabel } from "@/data/id-labels";
 import { Accounts } from "@/model/economy/accounts";
 import { Corruption } from "@/model/economy/corruption";
 import type { Burg } from "@/model/political/burgs-generator";
@@ -25,6 +26,7 @@ import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Layers } from "@/renderers/layers";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Csv } from "@/services/io/csv";
+import { placeName } from "@/services/place-names";
 import { speak } from "@/services/speech";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -490,14 +492,14 @@ function renderProvincesPage(view: TableView<Province>): void {
       EmblemRenderer.trigger(`provinceCOA${p.i}`, p.coa);
       return /* html */ `<div class="states" data-id=${p.i}>
       <fill-box data-col="color" fill="${p.color}"></fill-box>
-      <input data-col="name" data-tip="${sentences(t("Name"), t("Click to change"))}" class="name pointer" value="${p.name}" readonly />
+      <input data-col="name" data-tip="${sentences(t("Name"), t("Click to change"))}" class="name pointer" value="${placeName(p.name)}" readonly />
       <svg data-col="emblem" data-tip="${t("Edit Emblem")}" class="coaIcon pointer" viewBox="0 0 200 200"><use href="#provinceCOA${p.i}"></use></svg>
-      <input data-col="form" data-tip="${sentences(t("Form name"), t("Click to change"))}" class="name pointer" value="${p.formName}" readonly />
+      <input data-col="form" data-tip="${sentences(t("Form name"), t("Click to change"))}" class="name pointer" value="${getFormLabel(p.formName)}" readonly />
       <div data-col="capital">
         <span data-tip="${sentences(t("Province capital"), t("Click to zoom"))}" class="icon-star-empty pointer ${p.burg ? "" : "placeholder"}"></span>
         <select data-tip="${sentences(t("Province capital"), t("Click to select from burgs within the state"), t("No capital means the province is governed from the state capital"))}" class="cultureBase ${p.burgs!.length ? "" : "placeholder"}">${p.burgs!.length ? getCapitalOptions(p.burgs!, p.burg) : ""}</select>
       </div>
-      <input data-col="state" data-tip="${t("Province owner")}" class="provinceOwner" value="${stateName}" disabled>
+      <input data-col="state" data-tip="${t("Province owner")}" class="provinceOwner" value="${placeName(stateName)}" disabled>
       <div data-col="burgs">
         <span data-tip="${t("Click to overview province burgs")}" class="icon-dot-circled pointer"></span>
         <span data-tip="${t("Number of burgs")}" class="provinceBurgs">${percentage ? `${rn(totals.burgs ? (p.burgs!.length / totals.burgs) * 100 : 0)}%` : p.burgs!.length}</span>
@@ -573,7 +575,7 @@ function provinceChangeTags(this: HTMLInputElement): void {
 function getCapitalOptions(burgs: number[], capital: number): string {
   let options = "";
   burgs.forEach(b => {
-    options += `<option ${b === capital ? "selected" : ""} value="${b}">${pack.burgs[b].name}</option>`;
+    options += `<option ${b === capital ? "selected" : ""} value="${b}">${placeName(pack.burgs[b].name)}</option>`;
   });
   return options;
 }

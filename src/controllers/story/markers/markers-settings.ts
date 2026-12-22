@@ -66,7 +66,7 @@ function drawConfigTable(): void {
 
   const lines = Markers.getConfig().map(({ type, icon, multiplier }) => {
     return /* html */ `<tr>
-      <td><input class="type" value="${type}" /></td>
+      <td data-tip="${t(type)}"><input class="type" value="${type}" /></td>
       <td>
         <button class="changeIcon" data-icon="${escapeHtml(icon)}" data-tip="${t("Change the icon")}" style="font-size: 1.2em">${Icons.html(icon)}</button>
       </td>

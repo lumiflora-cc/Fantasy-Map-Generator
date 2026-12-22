@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { highlightElement, highlightEmblemElement } from "./highlight";
+import { highlightElement, highlightEmblemElement, selectRange } from "./highlight";
 
 describe("highlightEmblemElement", () => {
   afterEach(() => {
@@ -40,5 +40,30 @@ describe("highlightElement", () => {
 
     highlightElement(icon);
     expect(document.querySelector("#debug rect")?.getAttribute("transform")).toBe("matrix(1 0 0 1 -0.6 -0.6)");
+  });
+});
+
+describe("range selection", () => {
+  afterEach(() => {
+    selectRange(null);
+    document.body.innerHTML = "";
+  });
+
+  it("draws nothing for a range the map no longer holds", () => {
+    document.body.innerHTML = `<svg><g id="debug"></g></svg>`;
+    globalThis.pack = { ranges: [] } as unknown as typeof globalThis.pack;
+
+    selectRange(7);
+
+    expect(document.querySelector("#debug path.rangeShape")).toBeNull();
+  });
+
+  it("clears the mark when nothing is chosen", () => {
+    document.body.innerHTML = `<svg><g id="debug"><path class="rangeShape" d="M0 0" /></g></svg>`;
+    globalThis.pack = { ranges: [] } as unknown as typeof globalThis.pack;
+
+    selectRange(null);
+
+    expect(document.querySelector("#debug path.rangeShape")).toBeNull();
   });
 });

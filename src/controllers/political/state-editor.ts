@@ -4,7 +4,7 @@ import { offerNamesIn } from "@/controllers/society/named-places";
 import { CULTURE_TYPES } from "@/data/culture-types";
 import { isRelation, RELATIONS } from "@/data/diplomacy";
 import { EXPENSES, type Expense } from "@/data/expenses";
-import { CULTURE_TYPE_LABELS, EXPENSE_LABELS } from "@/data/id-labels";
+import { CULTURE_TYPE_LABELS, EXPENSE_LABELS, getFormLabel } from "@/data/id-labels";
 import { Accounts } from "@/model/economy/accounts";
 import { Corruption } from "@/model/economy/corruption";
 import { StateOrders } from "@/model/economy/state-orders";
@@ -485,7 +485,7 @@ function formSelect(current: string): string {
   const forms = Object.entries(STATE_FORMS)
     .map(
       ([form, names]) =>
-        `<optgroup label="${form}">${names.map(name => `<option ${name === current ? "selected" : ""}>${name}</option>`).join("")}</optgroup>`
+        `<optgroup label="${t(form)}">${names.map(name => `<option value="${name}" ${name === current ? "selected" : ""}>${getFormLabel(name)}</option>`).join("")}</optgroup>`
     )
     .join("");
   const listed = !current || Object.values(STATE_FORMS).some(names => (names as readonly string[]).includes(current));

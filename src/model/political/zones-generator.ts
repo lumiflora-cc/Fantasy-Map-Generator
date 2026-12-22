@@ -10,6 +10,7 @@ import { Population } from "@/model/society/population-generator";
 import { Events } from "@/model/story/events";
 import { requireColor } from "@/utils/color-utils";
 import { FlatQueue } from "@/utils/flat-queue";
+import { t } from "@/utils/i18n";
 import { getAdjective } from "@/utils/language-utils";
 import { ease } from "@/utils/number-utils";
 import { gauss, P, pickWeighted, ra, rand, rw } from "@/utils/probability-utils";
@@ -521,7 +522,10 @@ class ZonesModule {
     pack.zones.push({
       i: pack.zones.length,
       name: `${getAdjective(place)} ${famine}`,
-      note: `The poorest countryside of ${place}. The harvest has failed, and its people have no money to buy grain from the markets, so they go hungry.`,
+      note: t(
+        "The poorest countryside of {{place}}. The harvest has failed, and its people have no money to buy grain from the markets, so they go hungry.",
+        { place }
+      ),
       type: "Famine",
       cells: famineCells,
       color: "url(#hatch10)"
@@ -673,13 +677,26 @@ class ZonesModule {
 
     const name = `${getAdjective(burg.name!)} ${type}`;
     const notes: Record<string, string> = {
-      Drought: `No rain has fallen around ${burg.name} for months. Wells run dry and the crops wither in the fields.`,
-      Storms: `Storms batter ${burg.name} and the land around, flattening crops and tearing off roofs.`,
-      Hurricane: `A hurricane has come from the warm sea over ${burg.name}, flooding the land and leaving few roofs standing.`,
-      Tornadoes: `Tornadoes have torn through the land around ${burg.name}, leaving a trail of wrecked farms.`,
-      Wildfires: `Wildfires burn around ${burg.name}, and smoke hangs over the burnt fields and woods.`,
-      Blight: `A blight rots the crops around ${burg.name}, and the harvest is lost.`,
-      Earthquake: `An earthquake has struck ${burg.name} and the land around, toppling houses and blocking roads.`
+      Drought: t("No rain has fallen around {{burg}} for months. Wells run dry and the crops wither in the fields.", {
+        burg: burg.name
+      }),
+      Storms: t("Storms batter {{burg}} and the land around, flattening crops and tearing off roofs.", {
+        burg: burg.name
+      }),
+      Hurricane: t(
+        "A hurricane has come from the warm sea over {{burg}}, flooding the land and leaving few roofs standing.",
+        { burg: burg.name }
+      ),
+      Tornadoes: t("Tornadoes have torn through the land around {{burg}}, leaving a trail of wrecked farms.", {
+        burg: burg.name
+      }),
+      Wildfires: t("Wildfires burn around {{burg}}, and smoke hangs over the burnt fields and woods.", {
+        burg: burg.name
+      }),
+      Blight: t("A blight rots the crops around {{burg}}, and the harvest is lost.", { burg: burg.name }),
+      Earthquake: t("An earthquake has struck {{burg}} and the land around, toppling houses and blocking roads.", {
+        burg: burg.name
+      })
     };
     pack.zones.push({
       i: pack.zones.length,
@@ -720,7 +737,9 @@ class ZonesModule {
     pack.zones.push({
       i: pack.zones.length,
       name,
-      note: `${volcanoe.name || "The volcano"} is erupting. Ash and lava cover the land around it, and people flee its slopes.`,
+      note: t("{{volcano}} is erupting. Ash and lava cover the land around it, and people flee its slopes.", {
+        volcano: volcanoe.name || t("The volcano")
+      }),
       type: "Eruption",
       cells: cellsArray,
       color: "url(#hatch7)"
@@ -757,7 +776,7 @@ class ZonesModule {
     pack.zones.push({
       i: pack.zones.length,
       name,
-      note: "Avalanches have buried the mountain road here. The pass is closed until the snow is cleared.",
+      note: t("Avalanches have buried the mountain road here. The pass is closed until the snow is cleared."),
       type: "Avalanche",
       cells: cellsArray,
       color: "url(#hatch5)"
@@ -793,7 +812,7 @@ class ZonesModule {
     pack.zones.push({
       i: pack.zones.length,
       name,
-      note: "A fault line where the ground cracks and shakes with frequent tremors. Few dare to build here.",
+      note: t("A fault line where the ground cracks and shakes with frequent tremors. Few dare to build here."),
       type: "Fault",
       cells: cellsArray,
       color: "url(#hatch2)"
@@ -842,7 +861,10 @@ class ZonesModule {
     pack.zones.push({
       i: pack.zones.length,
       name,
-      note: `The ${river ? `${river.name} ${river.type.toLowerCase()}` : "river"} has burst its banks at ${burgName}, flooding the streets and the fields along it.`,
+      note: t("The {{river}} has burst its banks at {{burg}}, flooding the streets and the fields along it.", {
+        river: river ? `${river.name} ${river.type}` : t("River"),
+        burg: burgName
+      }),
       type: "Flood",
       cells: cellsArray,
       color: "url(#hatch13)"
@@ -882,7 +904,9 @@ class ZonesModule {
     pack.zones.push({
       i: pack.zones.length,
       name,
-      note: "A great wave from the sea has struck this coast, wrecking harbors and drowning the villages along the shore.",
+      note: t(
+        "A great wave from the sea has struck this coast, wrecking harbors and drowning the villages along the shore."
+      ),
       type: "Tsunami",
       cells: cellsArray,
       color: "url(#hatch13)"

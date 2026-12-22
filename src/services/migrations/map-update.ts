@@ -74,7 +74,7 @@ type LegacyReliefIcon = { icon: string; x: number; y: number; s: number };
 
 const LEGACY_BASES = 43; // how many bases shipped before v1.160.0
 
-const LIST_RECORDS = [32, 35, 37, 38, 39, 42, 43, 46, 47, 49, 52, 53, 56]; // rivers to events
+const LIST_RECORDS = [32, 35, 37, 38, 39, 42, 43, 46, 47, 49, 52, 53, 56, 57]; // rivers to ranges
 const CELL_RECORDS = [26, 27, 40, 44]; // the religion, province, good and market of each cell
 
 interface LegacyCampaign {

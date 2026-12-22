@@ -1,5 +1,6 @@
 import { mean, select } from "d3";
 import { Controllers } from "@/controllers";
+import { getGroupLabel } from "@/data/id-labels";
 import { type Route, Routes, UNNAMED_ROUTE } from "@/model/economy/routes-generator";
 import { Tags } from "@/model/tags";
 import { getRouteBox } from "@/renderers/draw-routes";
@@ -174,7 +175,7 @@ function renderRoutesPage(view: TableView<Route>): void {
       >
         <span data-tip="${t("Locate on map")}" class="icon-target" data-col="locate"></span>
         <div data-tip="${t("Name")}" data-col="name">${route.name}</div>
-        <div data-tip="${t("Route group")}" data-col="group">${route.group}</div>
+        <div data-tip="${t("Route group")}" data-col="group">${getGroupLabel(route.group)}</div>
         <div data-tip="${t("Route length")}" data-col="length">${length}</div>
         <div data-col="tags">
           <input

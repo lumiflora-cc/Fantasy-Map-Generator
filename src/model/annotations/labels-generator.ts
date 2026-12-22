@@ -3,7 +3,7 @@ import type { Point } from "@/types/global";
 import { safeParseJSON } from "@/utils/string-utils";
 import { requireOneOf } from "@/utils/validation-utils";
 
-export const LABEL_TYPES = ["state", "province", "burg", "river", "route", "added"] as const;
+export const LABEL_TYPES = ["state", "province", "burg", "river", "range", "route", "added"] as const;
 
 export type LabelType = (typeof LABEL_TYPES)[number];
 
@@ -74,6 +74,12 @@ export class LabelsModule {
         type: "route",
         layerDependency: "routes",
         zoom: { min: 9, max: 40 },
+        isDefault: true
+      },
+      {
+        name: "range",
+        type: "range",
+        zoom: { min: 2, max: 60 },
         isDefault: true
       },
       // burg groups from Burgs.getDefaultGroups()
@@ -203,6 +209,7 @@ export class LabelsModule {
       province: pack.provinces,
       burg: pack.burgs,
       river: pack.rivers,
+      range: pack.ranges ?? [],
       route: pack.routes,
       added: pack.addedLabels
     };
@@ -222,6 +229,7 @@ export class LabelsModule {
       province: pack.provinces,
       burg: pack.burgs,
       river: pack.rivers,
+      range: pack.ranges ?? [],
       route: pack.routes,
       added: pack.addedLabels
     };

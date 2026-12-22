@@ -3,10 +3,59 @@ import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
 import { minmax } from "@/utils/number-utils";
+import { getVertexPath } from "@/utils/path-utils";
 import { parseTransform } from "@/utils/string-utils";
 import { zoomTo } from "./zoom";
 
 const debugLayer = () => select(Layers.get("debug").find());
+
+const RANGE_SHAPE = "rangeShape";
+
+let chosenRange: number | null = null; // the range a click left marked
+let drawnRange: number | null = null; // the range whose ground the map already shows
+const outlines = new Map<number, { cells: number[]; d: string }>(); // a range's ground, worked out once per shape
+
+/** A range's ground as path data, kept for as long as the range holds the same cells */
+function outlineOf(id: number): string | undefined {
+  // a range's own id is not its place in the list: a locked range is kept at the front
+  const cells = (pack.ranges ?? []).find(range => range.i === id && !range.removed)?.cells;
+  if (!cells?.length) return undefined;
+  const kept = outlines.get(id);
+  if (kept?.cells === cells) return kept.d;
+  const d = getVertexPath(cells, pack);
+  outlines.set(id, { cells, d });
+  return d;
+}
+
+/** Keep one range's ground marked as the chosen one; null clears the mark */
+export function selectRange(id: number | null): void {
+  chosenRange = id;
+  const layer = debugLayer();
+  if (id === null) {
+    layer.selectAll(`.${RANGE_SHAPE}`).remove();
+    drawnRange = null;
+    return;
+  }
+  if (id === drawnRange && layer.select(`.${RANGE_SHAPE}`).size()) return; // already shown
+  const d = outlineOf(id);
+  layer.selectAll(`.${RANGE_SHAPE}`).remove();
+  drawnRange = id;
+  if (!d || !layer.size()) return;
+
+  layer
+    .append("path")
+    .attr("class", RANGE_SHAPE)
+    .attr("d", d)
+    .attr("fill", "rgba(216, 148, 0, 0.22)")
+    .attr("stroke", "#d0240f")
+    .attr("stroke-width", 2)
+    .attr("stroke-dasharray", "7 5")
+    .attr("vector-effect", "non-scaling-stroke")
+    .attr("pointer-events", "none");
+}
+
+/** The range a click has marked, or null when none is */
+export const chosenRangeId = (): number | null => chosenRange;
 
 function getBBox(element: Element): DOMRect {
   const attr = (name: string) => Number.parseFloat(element.getAttribute(name) || "0") || 0;

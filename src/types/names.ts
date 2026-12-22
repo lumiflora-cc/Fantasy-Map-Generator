@@ -111,7 +111,7 @@ export type ShippedNameBase = WrittenNameBase & Pick<NameBase, "id" | "name">;
 export type Token = Concept | `~${string}`;
 
 /** The places of the map that keep what their names say */
-export type PlaceType = "burg" | "state" | "province" | "river" | "feature";
+export type PlaceType = "burg" | "state" | "province" | "river" | "feature" | "range";
 
 /** A place of the map by its kind and id */
 export interface PlaceRef {

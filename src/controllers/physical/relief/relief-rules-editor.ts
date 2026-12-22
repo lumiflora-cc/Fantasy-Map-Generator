@@ -100,7 +100,7 @@ function render(): void {
       <span data-col="reorder" data-tip="${t("Drag to check the rule earlier or later")}" class="icon-resize-vertical"></span>
       <div data-col="name"><input data-field="name" value="${escapeHtml(rule.name)}" data-tip="${t("Name")}" /></div>
       <div data-col="height" data-tip="${t("Height range: {{min}} to {{max}}", { min: getHeight(rule.height.min), max: getHeight(rule.height.max) })}">${range("height", rule.height, 'min="20" max="100" step="1"')}</div>
-      <div data-col="temperature" data-tip="${sentences(t("Temperature range in °C"), t("An empty bound is open"))}">${range("temperature", rule.temperature, 'step="1" placeholder="any"')}</div>
+      <div data-col="temperature" data-tip="${sentences(t("Temperature range in °C"), t("An empty bound is open"))}">${range("temperature", rule.temperature, `step="1" placeholder="${t("any")}"`)}</div>
       <div data-col="biomes"><span class="ruleBiomes pointer" data-tip="${sentences(`${t("Biomes")}: ${limitationTip(rule.biomes, options.map.biomes)}`, t("Click to change"))}">${biomesLabel(rule)}</span></div>
       <div data-col="size" data-tip="${t("Icon size at the lowest height, growing with height up to the second value")}">${range("size", rule.size, 'min="0.1" step="0.1"')}</div>
       <div data-col="relief">${poolPreviewHtml(rule.icons, rule.density, "rulePool")}</div>

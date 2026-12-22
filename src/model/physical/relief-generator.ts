@@ -3,24 +3,25 @@ import { RELIEF_SETS } from "@/data/style-choices";
 import { Pack } from "@/model/graph/pack-generator";
 import type { ReliefRule } from "@/model/options/options-schema";
 import type { IconAlias, IconSet } from "@/types/icons";
+import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { minmax, rn } from "@/utils/number-utils";
 
 const TYPES = [
-  { type: "mount", label: "Mountain", variants: 6 },
-  { type: "mountSnow", label: "Snowy mountain", variants: 6, fallback: "mount" },
-  { type: "vulcan", label: "Volcano", variants: 3, fallback: "mount" },
-  { type: "hill", label: "Hill", variants: 4 },
-  { type: "dune", label: "Dune", variants: 1 },
-  { type: "deciduous", label: "Deciduous tree", variants: 2 },
-  { type: "conifer", label: "Conifer", variants: 1 },
-  { type: "coniferSnow", label: "Snowy conifer", variants: 1, fallback: "conifer" },
-  { type: "acacia", label: "Acacia", variants: 1 },
-  { type: "palm", label: "Palm", variants: 1 },
-  { type: "grass", label: "Grass", variants: 1 },
-  { type: "swamp", label: "Swamp", variants: 2 },
-  { type: "cactus", label: "Cactus", variants: 3, fallback: "dune" },
-  { type: "deadTree", label: "Dead tree", variants: 2, fallback: "dune" }
+  { type: "mount", label: t("Mountain"), variants: 6 },
+  { type: "mountSnow", label: t("Snowy mountain"), variants: 6, fallback: "mount" },
+  { type: "vulcan", label: t("Volcano"), variants: 3, fallback: "mount" },
+  { type: "hill", label: t("Hill"), variants: 4 },
+  { type: "dune", label: t("Dune"), variants: 1 },
+  { type: "deciduous", label: t("Deciduous tree"), variants: 2 },
+  { type: "conifer", label: t("Conifer"), variants: 1 },
+  { type: "coniferSnow", label: t("Snowy conifer"), variants: 1, fallback: "conifer" },
+  { type: "acacia", label: t("Acacia"), variants: 1 },
+  { type: "palm", label: t("Palm"), variants: 1 },
+  { type: "grass", label: t("Grass"), variants: 1 },
+  { type: "swamp", label: t("Swamp"), variants: 2 },
+  { type: "cactus", label: t("Cactus"), variants: 3, fallback: "dune" },
+  { type: "deadTree", label: t("Dead tree"), variants: 2, fallback: "dune" }
 ] as const;
 
 export type ReliefSet = (typeof RELIEF_SETS)[number];

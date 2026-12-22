@@ -688,6 +688,12 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Services.ExportJson.exportToJson("GridCells")
   },
   {
+    id: "exportPlaceTrees",
+    name: `${t("Export to JSON")}: ${t("Place trees")}`,
+    aliases: "download names gazetteer",
+    run: () => Services.ExportPlaces.download()
+  },
+  {
     id: "exportGeoJsonCells",
     name: `${t("Export to GeoJSON")}: ${t("Cells")}`,
     aliases: "download gis",

@@ -1,6 +1,7 @@
 // The model that stores the name of each kind of place that keeps a meaning, and the renames offered across them
 
 import { Features } from "@/model/physical/features-generator";
+import { Ranges } from "@/model/physical/ranges-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Provinces } from "@/model/political/provinces-generator";
@@ -22,7 +23,8 @@ export const NAMED_MODELS: Record<PlaceType, NamedModel> = {
   state: States,
   province: Provinces,
   river: Rivers,
-  feature: Features
+  feature: Features,
+  range: Ranges
 };
 
 const CULTURE_NAMES_DIALOG = "cultureNamesOffer";

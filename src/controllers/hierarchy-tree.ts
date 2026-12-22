@@ -284,8 +284,8 @@ function insertHtml(): void {
         <span><span id='hierarchyTree_selectedName'></span>. </span>
         <span data-name="Type short name (abbreviation)">${t("Abbreviation")}: <input id='hierarchyTree_selectedCode' type='text' maxlength='3' size='3' /></span>
         <span>${t("Origins")}: <span id='hierarchyTree_selectedOrigins'></span></span>
-        <button data-tip='Edit this node's origins' class="hierarchyTree_selectedButton" id='hierarchyTree_selectedSelectButton'>Edit</button>
-        <button data-tip='Unselect this node' class="hierarchyTree_selectedButton" id='hierarchyTree_selectedCloseButton'>Unselect</button>
+        <button data-tip="${t("Edit this node's origins")}" class="hierarchyTree_selectedButton" id='hierarchyTree_selectedSelectButton'>${t("Edit")}</button>
+        <button data-tip="${t("Unselect this node")}" class="hierarchyTree_selectedButton" id='hierarchyTree_selectedCloseButton'>${t("Unselect")}</button>
       </div>
     </div>
     <div id="hierarchyTree_originSelector"></div>

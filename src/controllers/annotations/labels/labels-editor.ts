@@ -416,6 +416,7 @@ const nameGenerators: Record<LabelType, (label: LabelData, baseId: string) => st
   state: ({ entityId }, baseId) => Toponyms.properFor("state", entityId, baseId),
   province: ({ entityId }, baseId) => Toponyms.properFor("province", entityId, baseId),
   river: ({ entityId }, baseId) => Toponyms.properFor("river", entityId, baseId),
+  range: ({ entityId }, baseId) => Toponyms.properFor("range", entityId, baseId),
   added: (_, baseId) => Names.getBase(baseId),
   route: label => {
     const points = pack.routes.find(route => route.i === label.entityId)?.points ?? [];

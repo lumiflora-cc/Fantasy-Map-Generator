@@ -129,6 +129,7 @@ function prepareMapData(viewOnly = false): string {
   const religions = JSON.stringify(pack.religions);
   const provinces = JSON.stringify(pack.provinces);
   const rivers = JSON.stringify(pack.rivers);
+  const ranges = JSON.stringify(pack.ranges ?? []);
   const relief = JSON.stringify(pack.relief || []);
   const markers = JSON.stringify(pack.markers);
   const cellRoutes = JSON.stringify(pack.cells.routes);
@@ -201,7 +202,8 @@ function prepareMapData(viewOnly = false): string {
     legends,
     pack.cells.prosperity,
     pack.cells.development,
-    events
+    events,
+    ranges
   ].join("\r\n");
   return mapData;
 }

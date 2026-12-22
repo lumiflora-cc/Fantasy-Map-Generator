@@ -60,6 +60,7 @@ const FALLBACK_FONT_SIZES: Record<LabelType, string> = {
   burg: "4%",
   province: "10%",
   river: "3%",
+  range: "5%",
   route: "3%",
   added: "18%"
 };

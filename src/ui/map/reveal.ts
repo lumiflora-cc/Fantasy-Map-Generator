@@ -5,7 +5,7 @@ import type { LayerId } from "@/renderers/layers";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
 import type { Point } from "@/types/global";
-import { highlightArea, highlightElement } from "@/ui/map/highlight";
+import { highlightArea, highlightElement, selectRange } from "@/ui/map/highlight";
 import { zoomTo } from "@/ui/map/zoom";
 import { findEl } from "@/utils/node-utils";
 import { type Box, getBounds } from "@/utils/path-utils";
@@ -18,6 +18,7 @@ interface RevealOptions {
   zoom?: { min?: number | null; max?: number | null };
   element: () => Element | null;
   cover?: DOMRect; // a panel over the map: the view centres in the part it leaves visible
+  area?: boolean; // outline a box when the element itself cannot be found
 }
 
 /** The map's visible columns beside a panel: its wider side, or the whole width when the panel leaves too little */
@@ -43,7 +44,10 @@ function zoomToFit([x0, y0, x1, y1]: Box, maxScale: number, zoom: RevealOptions[
 }
 
 /** Zoom to the points and outline the element; false when there is nothing to show */
-export function reveal(points: Point[], { layers, maxScale, zoom, element, cover }: RevealOptions): boolean {
+export function reveal(
+  points: Point[],
+  { layers, maxScale, zoom, element, cover, area = true }: RevealOptions
+): boolean {
   if (!points.length) return false;
   Layers.show(...layers);
   const box = getBounds(points);
@@ -53,7 +57,7 @@ export function reveal(points: Point[], { layers, maxScale, zoom, element, cover
   setTimeout(() => {
     const found = element();
     if (found) highlightElement(found);
-    else highlightArea({ x: box[0], y: box[1], width: box[2] - box[0], height: box[3] - box[1] });
+    else if (area) highlightArea({ x: box[0], y: box[1], width: box[2] - box[0], height: box[3] - box[1] });
   }, 750);
   return true;
 }
@@ -67,11 +71,17 @@ export function openEntity(ref: EntityRef): Promise<unknown> | undefined {
 export function revealEntity(ref: EntityRef, cover?: DOMRect): boolean {
   const display = MapEntities.getDisplay(ref);
   const elementId = MapEntities.getElementId(ref);
+  // a range is drawn as no shape of its own, so its ground stands in for it
+  const isRange = ref.type === "range";
+  if (isRange) selectRange(ref.id);
   return reveal(MapEntities.getPoints(ref), {
     layers: display.layers,
     maxScale: display.scale,
     element: () =>
-      (display.highlight && document.querySelector(display.highlight)) || (elementId ? findEl(elementId) : null),
+      isRange
+        ? null
+        : (display.highlight && document.querySelector(display.highlight)) || (elementId ? findEl(elementId) : null),
+    area: !isRange,
     cover
   });
 }

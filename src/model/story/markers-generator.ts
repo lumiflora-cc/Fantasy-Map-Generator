@@ -59,6 +59,7 @@ import type { Good } from "@/types/economy";
 import type { PackedGraph } from "@/types/packed-graph";
 import { last } from "@/utils/array-utils";
 import { requireColor } from "@/utils/color-utils";
+import { t } from "@/utils/i18n";
 import { getAdjective, list } from "@/utils/language-utils";
 import { rn } from "@/utils/number-utils";
 import { gauss, P, ra, rand, rw } from "@/utils/probability-utils";
@@ -1132,7 +1133,8 @@ class MarkersModule {
   private addDungeon(marker: Marker, cell: number) {
     const dungeonSeed = `${options.map.seed}${cell}`;
     const name = "Dungeon";
-    const legend = `<div>Undiscovered dungeon. See <a href="https://watabou.github.io/one-page-dungeon/?seed=${dungeonSeed}" target="_blank">One page dungeon</a></div><iframe style="pointer-events: none;" src="https://watabou.github.io/one-page-dungeon/?seed=${dungeonSeed}" sandbox="allow-scripts allow-same-origin"></iframe>`;
+    const link = `<a href="https://watabou.github.io/one-page-dungeon/?seed=${dungeonSeed}" target="_blank">${t("One page dungeon")}</a>`;
+    const legend = `<div>${t("Undiscovered dungeon. See {{link}}", { link })}</div><iframe style="pointer-events: none;" src="https://watabou.github.io/one-page-dungeon/?seed=${dungeonSeed}" sandbox="allow-scripts allow-same-origin"></iframe>`;
     marker.name = name;
     marker.note = legend;
   }

@@ -1,5 +1,6 @@
 import Alea from "alea";
 import { curveBasis, curveCatmullRom, line, mean, min, sum } from "d3";
+import { getRiverTier, getRiverTierBounds, RIVER_TIER_NAMES, type RiverTier, tierOfType } from "@/data/river-tiers";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
@@ -9,7 +10,6 @@ import { replaceWholeWord } from "@/utils/language-utils";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
 import { meander, projectToNearestEdge } from "@/utils/path-utils";
-import { each, rw } from "@/utils/probability-utils";
 import { round } from "@/utils/string-utils";
 import { requireName, requireOneOf } from "@/utils/validation-utils";
 import { Features } from "./features-generator";
@@ -32,7 +32,8 @@ export interface River {
   sourceWidth: number; // source width in km
   name: string; // river name
   meaning?: Meaning; // what the name says, kept apart from the name itself
-  type: string; // river type
+  type: string; // river type: the tier's word, as a label reads it
+  tier?: RiverTier; // how much water it carries, its type's word
   group: string; // rendering group, a key of styles.rivers.groups
   cells: number[]; // cells forming the river path
   points?: Point[]; // river points (for meandering)
@@ -55,17 +56,6 @@ class RiverModule {
   private LENGTH_STEP_WIDTH = 1 / this.LENGTH_FACTOR;
   private LENGTH_PROGRESSION = [1, 1, 2, 3, 5, 8, 13, 21, 34].map(n => n / this.LENGTH_FACTOR);
   private lineGen = line().curve(curveBasis);
-
-  riverTypes = {
-    main: {
-      big: { River: 1 },
-      small: { Creek: 9, River: 3, Brook: 3, Stream: 1 }
-    },
-    fork: {
-      big: { Fork: 1 },
-      small: { Branch: 1 }
-    }
-  };
 
   regenerate(): void {
     this.generate(true, this.getLocked());
@@ -190,7 +180,7 @@ class RiverModule {
       Object.assign(river, { source, length, discharge, width, cells: riverCells, group, points });
     } else {
       const basin = this.getBasin(parent);
-      const type = this.getType({ i: riverId, length, parent } as River);
+      const type = this.getType({ discharge } as River);
       const river: River = {
         i: riverId,
         source,
@@ -205,6 +195,7 @@ class RiverModule {
         basin,
         name: "",
         type,
+        tier: tierOfType(type),
         group: this.pickGroup(riverCells),
         tags: []
       };
@@ -809,31 +800,30 @@ class RiverModule {
     const rivers = pack.rivers;
     if (!rivers.length) return;
 
-    const smallLength = this.getSmallLength();
+    const bounds = this.getTierBounds();
     const byId = this.byId();
     for (const river of rivers) {
       river.parent = this.getParent(river.i, byId);
       river.basin = this.getBasin(river.i, byId);
-      if (!river.lock) river.type = this.getType(river, smallLength); // a locked river keeps its name and type
+      river.tier = getRiverTier(river.discharge, bounds);
+      if (!river.lock) river.type = this.getType(river, bounds); // a locked river keeps its name and type
     }
     Toponyms.nameRivers(rivers);
   }
 
-  getType({ i, length, parent }: River, smallLength = this.getSmallLength()) {
-    const isSmall = length < smallLength;
-    const isFork = each(3)(i) && parent && parent !== i;
-    return rw(this.riverTypes[isFork ? "fork" : "main"][isSmall ? "small" : "big"]);
+  /** The discharge each tier starts at, read off the map's own rivers */
+  getTierBounds() {
+    return getRiverTierBounds(pack.rivers.map(river => river.discharge));
   }
 
-  /** rivers shorter than this are the map's small ones */
+  /** A river's word for what it carries: a stream, a river or a great river */
+  getType({ discharge }: River, bounds = this.getTierBounds()) {
+    return RIVER_TIER_NAMES[getRiverTier(discharge, bounds)];
+  }
+
   /** rivers are thinner on denser graphs */
   private getDefaultWidthFactor(): number {
     return rn(1 / (options.map.graph.points / 10000) ** 0.25, 2);
-  }
-
-  private getSmallLength(): number {
-    const threshold = Math.min(Math.ceil(pack.rivers.length * 0.15), pack.rivers.length - 1);
-    return pack.rivers.map(r => r.length || 0).sort((a, b) => a - b)[threshold];
   }
 
   /** The stock group the whole land course suits */
@@ -924,9 +914,11 @@ class RiverModule {
     else delete river.lock;
   }
 
-  /** Set a river's type, a free label such as River, Creek or Fork */
+  /** Set a river's type, a free label such as River, Creek or Fork; its tier follows what the word says of its water */
   setType(riverId: number, type: string): void {
-    this.living(riverId).type = requireName(type);
+    const river = this.living(riverId);
+    river.type = requireName(type);
+    river.tier = tierOfType(river.type);
   }
 
   /** Move a river to another river group, which sets how it is drawn */
@@ -999,6 +991,7 @@ class RiverModule {
       basin: this.getBasin(parent),
       name: "",
       type: "River",
+      tier: "river",
       group: this.pickGroup(cellIds),
       tags: []
     } as River;

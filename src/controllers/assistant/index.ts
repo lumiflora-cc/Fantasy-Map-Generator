@@ -121,7 +121,7 @@ function build(): void {
     titlebarButtons: [
       {
         id: "assistantOpenChats",
-        label: "Chats",
+        label: t("Chats"),
         tip: t("Chats"),
         className: "icon-list-bullet",
         onClick: () => {

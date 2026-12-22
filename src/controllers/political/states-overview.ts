@@ -1,7 +1,7 @@
 import { type HierarchyCircularNode, max, pack as packLayout, select, stratify } from "d3";
 import { Controllers } from "@/controllers";
 import { EXPENSES } from "@/data/expenses";
-import { CULTURE_TYPE_LABELS, EXPENSE_LABELS } from "@/data/id-labels";
+import { CULTURE_TYPE_LABELS, EXPENSE_LABELS, getFormLabel } from "@/data/id-labels";
 import { Accounts } from "@/model/economy/accounts";
 import { Corruption } from "@/model/economy/corruption";
 import { Pack } from "@/model/graph/pack-generator";
@@ -18,6 +18,7 @@ import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Csv } from "@/services/io/csv";
+import { placeName } from "@/services/place-names";
 import type { LegendItem } from "@/types/legend";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -523,11 +524,11 @@ function renderStatesPage(view: TableView<State>): void {
         data-tags=""
       >
         <svg width="1em" height="1em" class="placeholder" data-col="color"></svg>
-        <input data-tip="${sentences(t("Neutral lands name"), t("Click to change"))}" class="stateName name pointer italic" value="${
+        <input data-tip="${sentences(t("Neutral lands name"), t("Click to change"))}" class="stateName name pointer italic" value="${t(
           s.name
-        }" readonly data-col="name" />
+        )}" readonly data-col="name" />
         <svg class="coaIcon placeholder" viewBox="0 0 200 200" data-col="emblem"></svg>
-        <input class="stateForm placeholder" value="none" data-col="form" />
+        <input class="stateForm placeholder" value="${t("none")}" data-col="form" />
         <div data-col="capital">
           <span class="icon-star-empty placeholder"></span>
           <div class="stateCapital placeholder"></div>
@@ -580,7 +581,7 @@ function renderStatesPage(view: TableView<State>): void {
       continue;
     }
 
-    const capital = pack.burgs[s.capital].name;
+    const capital = placeName(pack.burgs[s.capital].name);
     EmblemRenderer.trigger(`stateCOA${s.i}`, s.coa);
     const burden = accounts?.product ? (accounts.taxes / accounts.product) * 100 : null;
     const level = development[s.i];
@@ -606,14 +607,14 @@ function renderStatesPage(view: TableView<State>): void {
       data-tags="${Tags.format(s.tags)}"
     >
       <fill-box fill="${s.color}" data-col="color"></fill-box>
-      <input data-tip="${sentences(t("Name"), t("Click to edit"))}" class="stateName name pointer" value="${s.name}" readonly data-col="name" />
+      <input data-tip="${sentences(t("Name"), t("Click to edit"))}" class="stateName name pointer" value="${placeName(s.name)}" readonly data-col="name" />
       <svg data-tip="${t("Edit Emblem")}" class="coaIcon pointer" viewBox="0 0 200 200" data-col="emblem"><use href="#stateCOA${s.i}"></use></svg>
-      <input data-tip="${sentences(t("Form name"), t("Click to edit"))}" class="stateForm name pointer" value="${s.formName || ""}" readonly data-col="form" />
+      <input data-tip="${sentences(t("Form name"), t("Click to edit"))}" class="stateForm name pointer" value="${getFormLabel(s.formName)}" readonly data-col="form" />
       <div data-col="capital">
         <span data-tip="${sentences(t("State capital"), t("Click to zoom"))}" class="icon-star-empty pointer"></span>
         <div data-tip="${t("Capital name")}" class="stateCapital">${escapeHtml(capital ?? "")}</div>
       </div>
-      <div data-tip="${t("Dominant culture")}" class="stateCulture" data-col="culture">${escapeHtml(pack.cultures[s.culture].name)}</div>
+      <div data-tip="${t("Dominant culture")}" class="stateCulture" data-col="culture">${escapeHtml(placeName(pack.cultures[s.culture].name))}</div>
       <div data-col="burgs">
         <span data-tip="${t("Click to overview state burgs")}" style="padding-right: 1px" class="icon-dot-circled pointer"></span>
         <div data-tip="${t("Number of burgs")}" class="stateBurgs">${s.burgs}</div>

@@ -1,4 +1,5 @@
 import type { State } from "@/model/political/states-generator";
+import { placeName, stateName } from "@/services/place-names";
 import type { Point } from "@/types/global";
 import type { TypedArray } from "@/types/packed-graph";
 import { minmax, rn } from "@/utils/number-utils";
@@ -16,10 +17,11 @@ const SHORT_NAME_GAIN = 1.15;
 
 export function fitStateLabel(state: State, group: string): { pathPoints: Point[]; text: string; fontSize: number } {
   const mode = options.map.labels.groups.find(option => option.name === group)?.mode || "auto";
-  const fullName = state.fullName || state.name;
+  const fullName = stateName(state.fullName || state.name, state.name, state.formName);
   const pole = state.pole || pack.cells.p[state.center];
   const cellsNumber = state.cells;
-  if (!cellsNumber) return { pathPoints: [], text: mode === "short" ? state.name : fullName, fontSize: 100 };
+  const shortName = placeName(state.name);
+  if (!cellsNumber) return { pathPoints: [], text: mode === "short" ? shortName : fullName, fontSize: 100 };
 
   const groupStyle = getGroupStyle({ name: group, type: "state" });
   const baseFontSize = Number.parseFloat(groupStyle.attrs["font-size"]) || 22;
@@ -62,17 +64,17 @@ export function fitStateLabel(state: State, group: string): { pathPoints: Point[
   if (state.label?.text) {
     selected = fitLines(state.label.text.split("|"), state.label.fontSize ?? 100);
   } else if (mode === "short") {
-    selected = fitLines([state.name]);
+    selected = fitLines([shortName]);
   } else {
     const oneLine = fitLines([fullName]);
     const splitLines = splitName(fullName);
     const twoLine = splitLines.length === 2 ? fitLines(splitLines) : oneLine;
     const fullLabel = oneLine.fitFontSize >= twoLine.fitFontSize * ONE_LINE_GAIN ? oneLine : twoLine;
 
-    if (mode === "full" || fullLabel.fitFontSize >= MIN_FULL_NAME_SIZE || state.name === fullName) {
+    if (mode === "full" || fullLabel.fitFontSize >= MIN_FULL_NAME_SIZE || shortName === fullName) {
       selected = fullLabel;
     } else {
-      const shortLabel = fitLines([state.name]);
+      const shortLabel = fitLines([shortName]);
       selected = shortLabel.fitFontSize >= fullLabel.fitFontSize * SHORT_NAME_GAIN ? shortLabel : fullLabel;
     }
   }

@@ -16,6 +16,7 @@ import { Climate } from "@/model/physical/climate/climate";
 import { Features } from "@/model/physical/features-generator";
 import { HeightmapGenerator } from "@/model/physical/heightmap-generator";
 import { Ice } from "@/model/physical/ice-generator";
+import { Ranges } from "@/model/physical/ranges-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import { Pipeline, type PipelineStep } from "@/model/pipeline";
 import { Burgs } from "@/model/political/burgs-generator";
@@ -26,6 +27,7 @@ import { Zones } from "@/model/political/zones-generator";
 import { Cultures } from "@/model/society/cultures-generator";
 import { Development } from "@/model/society/development-generator";
 import { NameBases } from "@/model/society/names/name-bases";
+import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { Population } from "@/model/society/population-generator";
 import { Religions } from "@/model/society/religions-generator";
 import { Journeys } from "@/model/story/journeys/journeys-generator";
@@ -61,6 +63,8 @@ const generationPipelineSteps = [
   { id: "lore", run: () => Lore.generate() },
   { id: "riversSpecify", run: () => Rivers.specify() },
   { id: "featureNames", run: () => Features.defineNames() },
+  { id: "ranges", run: () => Ranges.generate() },
+  { id: "rangeNames", run: () => Toponyms.nameRanges(pack.ranges ?? []) },
   { id: "burgs", run: () => Burgs.generate() },
   { id: "states", run: () => States.generate() },
   { id: "routes", run: () => Routes.generate() },
@@ -112,6 +116,8 @@ const erasePipelineSteps = [
   { id: "cultureNames", run: () => Cultures.defineNames() },
   { id: "riversSpecify", run: () => Rivers.specify() }, // rivers and lakes are named first: burgs are named after them
   { id: "featureNames", run: () => Features.defineNames() },
+  { id: "ranges", run: () => Ranges.generate() },
+  { id: "rangeNames", run: () => Toponyms.nameRanges(pack.ranges ?? []) },
   { id: "burgs", run: () => Burgs.generate() },
   { id: "states", run: () => States.generate() },
   { id: "routes", run: () => Routes.generate() },

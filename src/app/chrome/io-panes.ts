@@ -115,6 +115,10 @@ const TEMPLATE = /* html */ `
       <button data-action="jsonPackCells" data-tip="${t("Download map metadata and pack cells data in JSON")}">${t("Pack cells")}</button>
       <button data-action="jsonGridCells" data-tip="${t("Download map metadata and grid cells data in JSON")}">${t("Grid cells")}</button>
     </div>
+    <div style="margin: 1em 0 0.3em; font-weight: bold">${t("Place names")}</div>
+    <div>
+      <button data-action="places" data-tip="${t("Download every place of the map as nested trees: states, provinces and burgs, and the lands, ranges and rivers")}">${t("Place trees")}</button>
+    </div>
     <p>${t("Export in JSON format can be used as an API replacement.")}</p>
   </div>
 
@@ -225,6 +229,7 @@ const ACTIONS: Record<string, (event: MouseEvent) => void> = {
   jsonMinimal: () => Services.ExportJson.exportToJson("Minimal"),
   jsonPackCells: () => Services.ExportJson.exportToJson("PackCells"),
   jsonGridCells: () => Services.ExportJson.exportToJson("GridCells"),
+  places: () => Services.ExportPlaces.download(),
   saveToMachine: event => Services.Save.toMachine(event.shiftKey, isViewOnlyCopy()),
   saveToDropbox: () => Services.Save.toDropbox(isViewOnlyCopy()),
   saveToStorage: () => Services.Save.toStorage(),

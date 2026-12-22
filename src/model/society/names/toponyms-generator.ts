@@ -16,6 +16,7 @@ import {
 import { PATTERNS } from "@/data/name-patterns";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
 import type { Feature } from "@/model/physical/features-generator";
+import type { Range, RangeKind } from "@/model/physical/ranges-generator";
 import type { River } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
 import type { Province } from "@/model/political/provinces-generator";
@@ -104,6 +105,12 @@ const TRIES = 12; // meanings drawn before a place takes a proper name
 const LAND_TRIES = TRIES * 4; // lands drawn before one cut short or taken will do
 const RENAMES = 16; // how many ways a burg's new name is drawn, to take the one nearest to the old
 const NUMBERED = 0.12; // of the names of what there may be several of, the share that count them
+
+/** The nouns a rise of ground is called by, by the shape it makes */
+const RANGE_WORDS: Record<RangeKind, Concept[]> = {
+  mountain: ["mount", "peak", "crag", "fell"],
+  range: ["ridge", "mount", "fell", "crag"]
+};
 
 // what a sea is like
 const SEA_WORDS: Concept[] = [
@@ -229,6 +236,14 @@ class ToponymsGenerator {
         const feature = pack.features[id];
         return feature.type === "island" ? this.land(baseId).name : Names.getWater(baseId);
       }
+    },
+    range: {
+      list: () => pack.ranges ?? [],
+      find: id => (pack.ranges ?? []).find(range => range.i === id),
+      culture: id => pack.cells.culture[(pack.ranges ?? []).find(range => range.i === id)?.peak ?? 0],
+      taken: () => this.rangeNames(),
+      coin: (id, baseId) => this.range((pack.ranges ?? []).find(range => range.i === id)!, { baseId }),
+      proper: (_, baseId) => Names.getBase(baseId)
     }
   };
 
@@ -603,12 +618,8 @@ class ToponymsGenerator {
     const { base, site } = this.getGround(cell, baseId, river.mouth);
     const mode = plainMode();
     if (mode) return proper(() => Names.getWater(base.id, mode), base, taken);
-    const isSmall = river.type !== "River"; // a brook, a creek or a fork
-    site[isSmall ? "small" : "big"] = 2;
-    const waters = Lexicon.spoken(
-      base,
-      isSmall ? ["brook", "brook", "water", "run"] : ["river", "river", "water", "run"]
-    );
+    site.big = 2;
+    const waters = Lexicon.spoken(base, ["river", "river", "water", "run"]);
 
     const named = this.coin(base, taken, () => {
       const pattern = this.pickPattern(base, ["proper", "modifier-generic"], WATER_SHARE);
@@ -616,6 +627,36 @@ class ToponymsGenerator {
       return [pattern, [Sites.pickConcept("modifier", site, base)!, ra(waters)]];
     });
     return named ?? proper(() => Names.getWater(base.id), base, taken);
+  }
+
+  /** Name the ranges that are not locked, each on a random sequence of its own */
+  nameRanges(ranges: Range[]): void {
+    const taken = new Set<string | undefined>(ranges.filter(range => range.lock).map(range => range.name));
+    for (const range of ranges) {
+      if (range.lock) continue;
+      Object.assign(
+        range,
+        this.drawFor("range", range.i, () => this.range(range, { taken }))
+      );
+      taken.add(range.name);
+    }
+  }
+
+  /** A meaning for a rise of ground and its name in the base of the culture at its peak: a proper name, or a
+   * describing word and the noun its shape gives it */
+  range(range: Range, { taken = this.rangeNames(), baseId }: PlaceOptions = {}): Coined {
+    const { base, site } = this.getGround(range.peak, baseId);
+    const mode = plainMode();
+    if (mode) return proper(() => Names.getBase(base.id, 4, 9), base, taken);
+    site.mountain = 3;
+    const nouns = Lexicon.spoken(base, RANGE_WORDS[range.kind]);
+
+    const named = this.coin(base, taken, () => {
+      const pattern = this.pickPattern(base, ["proper", "modifier-generic"], WATER_SHARE);
+      if (pattern === "proper") return [pattern, [`~${Names.getBase(base.id, 4, 9)}`]];
+      return [pattern, [Sites.pickConcept("modifier", site, base)!, ra(nouns)]];
+    });
+    return named ?? proper(() => Names.getBase(base.id, 4, 9), base, taken);
   }
 
   /** A meaning for a sea and its name: a describing word or the side of the map it lies on, in no people's tongue
@@ -682,6 +723,10 @@ class ToponymsGenerator {
 
   private featureNames(): Set<string | undefined> {
     return new Set([...pack.features.map(feature => feature?.name), ...pack.rivers.map(({ name }) => name)]);
+  }
+
+  private rangeNames(): Set<string | undefined> {
+    return new Set([...this.featureNames(), ...(pack.ranges ?? []).map(({ name }) => name)]);
   }
 
   // one time in five a state is named after the person or the river its capital is named after

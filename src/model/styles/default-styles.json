@@ -1020,6 +1020,27 @@
           "style": "text-shadow: white 0px 0px 4px",
           "filter": null
         }
+      },
+      "range": {
+        "attrs": {
+          "opacity": 1,
+          "fill": "#4a3b2f",
+          "fill-opacity": null,
+          "stroke": "#3a3a3a",
+          "stroke-opacity": null,
+          "stroke-width": 0,
+          "stroke-dasharray": null,
+          "stroke-linecap": null,
+          "stroke-linejoin": null,
+          "font-family": "Lugrasimo",
+          "font-size": "3.4%",
+          "font-style": null,
+          "font-weight": null,
+          "text-decoration": null,
+          "letter-spacing": 0.6,
+          "style": "text-shadow: white 0 0 2px, white 0 0 2px",
+          "filter": null
+        }
       }
     }
   },

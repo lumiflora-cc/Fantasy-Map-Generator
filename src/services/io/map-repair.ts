@@ -4,6 +4,7 @@ import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { type IntegrityViolation, MapIntegrity } from "@/model/map-integrity";
 import { Lakes } from "@/model/physical/lakes";
+import { RANGE_KINDS } from "@/model/physical/ranges-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
@@ -25,6 +26,7 @@ class MapRepairService {
 
     return [
       ...this.repairRivers(),
+      ...this.repairRanges(),
       ...this.repairCellOwners(),
       ...this.repairBurgs(),
       ...this.repairCapitals(),
@@ -74,6 +76,29 @@ class MapRepairService {
       if (!unmarked) continue;
       Rivers.syncCells(river);
       repairs.push(`River ${river.i} flows through ${unmarked} cells not marked as its own. Marking them`);
+    }
+    return repairs;
+  }
+
+  /** A rise of ground must keep the cells it stands on: a set that lost them cannot be named or drawn */
+  private repairRanges(): string[] {
+    if (!pack.ranges?.length) {
+      pack.ranges = [];
+      return [];
+    }
+    const repairs: string[] = [];
+    const height = pack.cells.h;
+    pack.ranges = pack.ranges.filter(range => {
+      if (range?.cells?.length && Number.isFinite(range.peak) && range.peak < height.length) return true;
+      repairs.push(`Range ${range?.i} has no cells to stand on. Removing the range`);
+      return false;
+    });
+
+    for (const range of pack.ranges) {
+      // a save made before the map read a rise of ground in two shapes only names a shape it no longer knows
+      if ((RANGE_KINDS as readonly string[]).includes(range.kind)) continue;
+      range.kind = "mountain";
+      repairs.push(`Range ${range.i} has a shape the map no longer reads. Reading it as a mountain`);
     }
     return repairs;
   }

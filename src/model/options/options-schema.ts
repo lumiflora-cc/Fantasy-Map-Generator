@@ -34,7 +34,7 @@ const EDIT_MODES = [
 /** the burg request at its maximum stands for "as many burgs as the land supports" */
 export const AUTO_BURG_LIMIT = 1000;
 
-const LABEL_TYPES = ["state", "province", "burg", "river", "route", "added"] as const;
+const LABEL_TYPES = ["state", "province", "burg", "river", "range", "route", "added"] as const;
 const LABEL_MODES = ["auto", "short", "full"] as const;
 const TRANSPORT_DOMAINS = ["land", "water", "air", "stay"] as const;
 const cultureSetId = z.enum(Object.keys(CULTURE_SETS) as [string, ...string[]]);

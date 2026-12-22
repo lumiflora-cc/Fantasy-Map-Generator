@@ -17,6 +17,7 @@ export const ENTITY_TYPES = [
   "burg",
   "marker",
   "river",
+  "range",
   "route",
   "feature",
   "zone",
@@ -221,6 +222,28 @@ class EntityLookup {
         const river = this.byId(pack.rivers, ref.id);
         const basin = this.byId(pack.rivers, river?.basin);
         return basin?.name ? `${basin.name} basin` : "";
+      }
+    },
+    range: {
+      label: t("Mountain ranges"),
+      kind: t("Mountain range"),
+      icon: "icon-mountain",
+      scale: 3,
+      layers: ["labels"],
+      collection: { field: "ranges", indexed: false },
+      name: id => this.byId(pack.ranges, id)?.name || "",
+      refs: () => this.refsOf("range", pack.ranges, true),
+      element: id => `rangeLabel${id}`,
+      highlight: id => `range${id}`,
+      isAt: (ref, cell) => Boolean(this.byId(pack.ranges, ref.id)?.cells?.includes(cell)),
+      position: id => {
+        const range = this.byId(pack.ranges, id);
+        return range && pack.cells.p[range.peak];
+      },
+      points: ref => (this.byId(pack.ranges, ref.id)?.cells || []).map(i => pack.cells.p[i]),
+      context: ref => {
+        const range = this.byId(pack.ranges, ref.id);
+        return range ? `${range.kind} · ${range.height}` : "";
       }
     },
     route: {

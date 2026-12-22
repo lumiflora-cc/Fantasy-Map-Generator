@@ -6,6 +6,8 @@ import { dragLegendBox, legendBoxFromEvent } from "@/renderers/draw-legend";
 import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import type { Deal } from "@/types/economy";
+import { chosenRangeId, selectRange } from "@/ui/map/highlight";
+import { rangeAt } from "@/ui/map/map-targets";
 import { StatusLine } from "@/ui/status-line";
 import { debounce } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -101,6 +103,12 @@ export function openEditor(element: Element): boolean {
     const type = label.dataset.labelType as LabelType;
     // a burg's or a state's label opens its editor; a second click, the label's
     const isEditorOpen = findEl(`${type}Editor`)?.dataset.entity === `${type}:${id}`;
+    // a range has no drawn shape of its own: the first click marks its ground, the second opens its label
+    if (type === "range") {
+      if (chosenRangeId() === id) Controllers.LabelsEditor.open(type, id);
+      else selectRange(id);
+      return true;
+    }
     if (type === "burg" && !isEditorOpen) Controllers.BurgEditor.open(id);
     else if (type === "state" && !isEditorOpen) Controllers.StateEditor.open(id);
     else Controllers.LabelsEditor.open(type, id);
@@ -113,13 +121,22 @@ export function openEditor(element: Element): boolean {
     return true;
   }
 
+  // a terrain icon stands on a cell of some range: the first click marks that range, the second edits the icon
+  const rangeId = rangeAt(target);
+  if (rangeId !== null && chosenRangeId() !== rangeId) {
+    selectRange(rangeId);
+    return true;
+  }
+
   const open = PARENT_EDITORS[groupKey(parent)] || GRAND_EDITORS[groupKey(grand)] || GREAT_EDITORS[groupKey(great)];
   open?.(target, parent);
   return Boolean(open);
 }
 
 function onClick(event: MouseEvent): void {
-  if (event?.target && !options.map.viewOnly) openEditor(event.target as Element);
+  if (!event?.target || options.map.viewOnly) return;
+  if (rangeAt(event.target as Element) === null) selectRange(null);
+  openEditor(event.target as Element);
 }
 
 /** Right-click on the map belongs to the context menu; Shift+right-click keeps the browser's own */

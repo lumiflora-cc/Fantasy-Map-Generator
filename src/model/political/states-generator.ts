@@ -20,6 +20,7 @@ import type { Emblem } from "@/types/emblems";
 import type { Meaning, Named } from "@/types/names";
 import { getMixedColor, getRandomColor, requireColor } from "@/utils/color-utils";
 import { FlatQueue } from "@/utils/flat-queue";
+import { t } from "@/utils/i18n";
 import { getAdjective, replaceWholeWord, trimVowels } from "@/utils/language-utils";
 import { log } from "@/utils/logger";
 import { minmax, rn } from "@/utils/number-utils";
@@ -258,10 +259,13 @@ class StatesModule {
   private recreate(): { warning?: string; error?: string; states?: State[] } {
     Math.random = Alea(generateSeed());
     const statesCount = options.generation.states.limit;
-    if (!statesCount) return { error: "<i>States Number</i> option value is zero. No counties are generated" };
+    if (!statesCount) {
+      const option = `<i>${t("States Number")}</i>`;
+      return { error: t("{{option}} option value is zero. No counties are generated", { option }) };
+    }
 
     const validBurgs = pack.burgs.filter(burg => burg.i && !burg.removed);
-    if (!validBurgs.length) return { error: "There are no burgs to generate states. Please create burgs first" };
+    if (!validBurgs.length) return { error: t("There are no burgs to generate states. Please create burgs first") };
 
     const warning =
       validBurgs.length < statesCount
@@ -270,7 +274,7 @@ class StatesModule {
     const validStates = pack.states.filter(state => state.i && !state.removed);
     const lockedStates = validStates.filter(state => state.lock);
     if (validStates.length && lockedStates.length === validStates.length) {
-      return { error: "Unable to regenerate as all states are locked" };
+      return { error: t("Unable to regenerate as all states are locked") };
     }
 
     const lockedStateIds = lockedStates.map(state => state.i);

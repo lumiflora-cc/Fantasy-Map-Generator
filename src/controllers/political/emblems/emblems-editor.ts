@@ -336,7 +336,7 @@ function updateElementSelectors(): void {
   // update option list and select actual values
   emblemStates.options.length = 0;
   const neutralBurgs = validBurgs.filter(b => !b.state);
-  if (neutralBurgs.length) emblemStates.options.add(new Option(pack.states[0].name, "0", false, !state));
+  if (neutralBurgs.length) emblemStates.options.add(new Option(t(pack.states[0].name), "0", false, !state));
   const stateList = pack.states.filter(s => s.i && !s.removed);
   stateList.forEach(s => {
     emblemStates.options.add(new Option(s.name, String(s.i), false, s.i === state));

@@ -1,5 +1,6 @@
 import { mean, select } from "d3";
 import { Controllers } from "@/controllers";
+import { getGroupLabel } from "@/data/id-labels";
 import { Lakes } from "@/model/physical/lakes";
 import type { River } from "@/model/physical/river-generator";
 import { Rivers } from "@/model/physical/river-generator";
@@ -8,6 +9,7 @@ import { Tags } from "@/model/tags";
 import { getRiverBox, toggleBasinHighlight } from "@/renderers/draw-rivers";
 import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
+import { placeName } from "@/services/place-names";
 import { Dialog } from "@/ui/dialog/dialog";
 import { applyLineHighlighting } from "@/ui/dialog/highlighting";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
@@ -232,9 +234,9 @@ function renderRiversPage(view: TableView<River>): void {
         data-basin="${basin}"
       >
         <span data-tip="${t("Locate on map")}" class="icon-target" data-col="locate"></span>
-        <div data-tip="${t("Name")}" data-col="name">${r.name}</div>
-        <div data-tip="${t("River type name")}" data-col="type">${r.type}</div>
-        <div data-tip="${t("River group")}" data-col="group">${r.group}</div>
+        <div data-tip="${t("Name")}" data-col="name">${placeName(r.name)}</div>
+        <div data-tip="${t("River type name")}" data-col="type">${t(r.type, { context: "tier" })}</div>
+        <div data-tip="${t("River group")}" data-col="group">${getGroupLabel(r.group)}</div>
         <div data-tip="${t("River discharge (flux power)")}" data-col="discharge">${discharge}</div>
         <div data-tip="${t("River length from source to mouth")}" data-col="length">${length}</div>
         <div data-tip="${t("River mouth width")}" data-col="width">${width}</div>

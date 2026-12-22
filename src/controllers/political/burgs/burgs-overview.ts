@@ -1,5 +1,6 @@
 import { type HierarchyCircularNode, pack as packLayout, select, stratify } from "d3";
 import { Controllers } from "@/controllers";
+import { getGroupLabel } from "@/data/id-labels";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
 import type { Burg } from "@/model/political/burgs-generator";
@@ -10,6 +11,7 @@ import { convertTemperature, getHeight, getTemperatureLikeness } from "@/model/u
 import { removeEmblem } from "@/renderers/draw-emblems";
 import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
+import { placeName } from "@/services/place-names";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs } from "@/ui/dialog/dialog-helpers";
@@ -353,10 +355,10 @@ function updateFilter(): void {
   if (!validStateIds.has(filterState.stateId)) filterState.stateId = -1;
   stateFilter.options.length = 0; // remove all options
   stateFilter.options.add(new Option(t("All"), "-1", false, filterState.stateId === -1));
-  stateFilter.options.add(new Option(pack.states[0].name, "0", false, filterState.stateId === 0));
+  stateFilter.options.add(new Option(t(pack.states[0].name), "0", false, filterState.stateId === 0));
   const statesSorted = pack.states.filter(s => s.i && !s.removed).sort((a, b) => (a.name > b.name ? 1 : -1));
   statesSorted.forEach(
-    s => void stateFilter.options.add(new Option(s.name, String(s.i), false, s.i === filterState.stateId))
+    s => void stateFilter.options.add(new Option(placeName(s.name), String(s.i), false, s.i === filterState.stateId))
   );
 
   const cultureFilter = ensureEl<HTMLSelectElement>("burgsFilterCulture");
@@ -364,10 +366,11 @@ function updateFilter(): void {
   if (!validCultureIds.has(filterState.cultureId)) filterState.cultureId = -1;
   cultureFilter.options.length = 0; // remove all options
   cultureFilter.options.add(new Option(t("All"), "-1", false, filterState.cultureId === -1));
-  cultureFilter.options.add(new Option(pack.cultures[0].name, "0", false, filterState.cultureId === 0));
+  cultureFilter.options.add(new Option(placeName(pack.cultures[0].name), "0", false, filterState.cultureId === 0));
   const culturesSorted = pack.cultures.filter(c => c.i && !c.removed).sort((a, b) => (a.name > b.name ? 1 : -1));
   culturesSorted.forEach(
-    c => void cultureFilter.options.add(new Option(c.name, String(c.i), false, c.i === filterState.cultureId))
+    c =>
+      void cultureFilter.options.add(new Option(placeName(c.name), String(c.i), false, c.i === filterState.cultureId))
   );
   dialogState.set(dialogId, "filters", filterState);
 }
@@ -390,7 +393,7 @@ function getFilteredBurgs(): Burg[] {
     filtered = filtered.filter(b => {
       const state = pack.states[b.state!]?.name || "";
       const prov = pack.cells.province[b.cell];
-      const province = prov ? pack.provinces[prov]?.name || "" : "";
+      const province = prov ? placeName(pack.provinces[prov]?.name) : "";
       const culture = pack.cultures[b.culture!]?.name || "";
       return Tags.matches(searchText, b.name, b.tags, [state, province, culture, b.group]);
     });
@@ -443,10 +446,10 @@ function renderBurgsPage(view: TableView<Burg>): void {
     const treasury = rn(b.treasury || 0, 2);
     const living = Prosperity.getBurg(b.i!);
     const market = getCenteredMarket(b);
-    const state = pack.states[b.state!].name;
+    const state = placeName(pack.states[b.state!].name);
     const prov = pack.cells.province[b.cell];
-    const province = prov ? pack.provinces[prov].name : "";
-    const culture = pack.cultures[b.culture!].name;
+    const province = prov ? placeName(pack.provinces[prov].name) : "";
+    const culture = placeName(pack.cultures[b.culture!].name);
 
     lines += /* html */ `<div
         class="states"
@@ -463,11 +466,11 @@ function renderBurgsPage(view: TableView<Burg>): void {
         data-treasury=${treasury}
       >
         <span data-tip="${t("Click to zoom")}" class="icon-dot-circled pointer" data-col="locate"></span>
-        <input data-tip="${t("Name")}" class="burgName" value="${b.name}" data-col="name" disabled />
+        <input data-tip="${t("Name")}" class="burgName" value="${placeName(b.name)}" data-col="name" disabled />
         <input data-tip="${t("Burg province")}" value="${province}" data-col="province" disabled />
         <input data-tip="${t("Burg state")}" value="${state}" data-col="state" disabled />
         <input data-tip="${t("Dominant culture")}" value="${culture}" data-col="culture" disabled />
-        <input data-tip="${t("Burg group")}" value="${b.group}" data-col="group" disabled />
+        <input data-tip="${t("Burg group")}" value="${getGroupLabel(b.group)}" data-col="group" disabled />
         <div data-col="population">
           <span data-tip="${t("Burg population")}" class="icon-male"></span>
           <input data-tip="${t("Burg population")}" value=${si(population)} disabled />

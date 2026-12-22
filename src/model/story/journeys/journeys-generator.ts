@@ -9,6 +9,7 @@ import type { Journey, JourneyPoint, JourneySegment } from "@/types/journey";
 import { getCardinalColor, requireColor } from "@/utils/color-utils";
 import { FlatQueue } from "@/utils/flat-queue";
 import { isLand } from "@/utils/height-utils";
+import { t } from "@/utils/i18n";
 import { requireName } from "@/utils/validation-utils";
 import { generateStoryJourney } from "./journey-story";
 
@@ -471,7 +472,7 @@ class JourneysModule {
         points: [],
         distance: 0,
         errorCode: "no-land",
-        warning: "Land transport can only travel between land cells. At least one endpoint is in water."
+        warning: t("Land transport can only travel between land cells. At least one endpoint is in water.")
       };
     }
 
@@ -480,8 +481,9 @@ class JourneysModule {
         points: [],
         distance: 0,
         errorCode: "no-water",
-        warning:
+        warning: t(
           "Water transport needs a water cell, a coastal cell or a navigable river at both ends. At least one endpoint is landlocked."
+        )
       };
     }
 
@@ -496,7 +498,7 @@ class JourneysModule {
         points: [],
         distance: 0,
         errorCode: "no-land-path",
-        warning: "No land route exists — the cells are on different landmasses."
+        warning: t("No land route exists — the cells are on different landmasses.")
       };
     }
 
@@ -521,7 +523,7 @@ class JourneysModule {
         points: [],
         distance: 0,
         errorCode: "no-land-path",
-        warning: "No land route found between these cells"
+        warning: t("No land route found between these cells")
       };
     }
 
@@ -537,7 +539,7 @@ class JourneysModule {
         points: [],
         distance: 0,
         errorCode: "no-water-path",
-        warning: "No sea route found between these cells — they may be in different bodies of water."
+        warning: t("No sea route found between these cells — they may be in different bodies of water.")
       };
     }
 

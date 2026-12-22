@@ -118,7 +118,7 @@ describe("the options kept under keys of their own, before v1.152.0", () => {
     // a type left with no group of its own draws no labels, so the missing ones come back
     expect(options.map.labels.groups[0]).toEqual(A_LABEL_GROUP);
     expect(new Set(options.map.labels.groups.map(group => group.type))).toEqual(
-      new Set(["state", "province", "burg", "river", "route", "added"])
+      new Set(["state", "province", "burg", "river", "range", "route", "added"])
     );
     expect(options.map.transports).toEqual([{ i: 99, name: "Sky whale", speed: 30, domain: "air", hoursPerDay: 12 }]);
     expect(options.map.coastline).toEqual({ ...Coastline.getDefaultSettings(), minEdge: 4 });

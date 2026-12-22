@@ -1,5 +1,6 @@
 import { type D3DragEvent, drag, type Selection, select } from "d3";
 import { Controllers } from "@/controllers";
+import { RIVER_TIER_NAMES, RIVER_TIERS } from "@/data/river-tiers";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
 import type { River } from "@/model/physical/river-generator";
@@ -80,9 +81,9 @@ function renderDialog(): void {
         <span id="riverName"></span>
         ${nameEditButton("riverNameEdit")}
       </div>
-      <div data-tip="${t("Type to change river type (e.g. fork, creek, river, brook, stream)")}">
+      <div data-tip="${t("A river carries a river's water or a great river's, read off the map's own rivers")}">
         <div class="label">${t("Type")}:</div>
-        <input id="riverType" autocorrect="off" spellcheck="false" />
+        <select id="riverType"></select>
       </div>
       <div data-tip="${sentences(t("Rendering group: the svg group the river is drawn in"), t("Does not affect generation"))}">
         <div class="label">${t("Group")}:</div>
@@ -146,7 +147,7 @@ function renderDialog(): void {
   ensureEl("riverLock").addEventListener("click", toggleLock);
   ensureEl("riverRemove").addEventListener("click", removeRiver);
   ensureEl("riverNameEdit").addEventListener("click", editName);
-  ensureEl("riverType").addEventListener("input", changeType);
+  ensureEl("riverType").addEventListener("change", changeType);
   ensureEl("riverGroup").addEventListener("change", changeGroup);
   ensureEl("riverGroupEdit").addEventListener("click", () => void Controllers.RiverGroupsEditor.open());
   ensureEl("riverTags").addEventListener("change", changeTags);
@@ -172,7 +173,13 @@ function updateRiverData(): void {
   const r = getRiver();
 
   ensureEl("riverName").textContent = r.name;
-  ensureEl<HTMLInputElement>("riverType").value = r.type;
+  const type = ensureEl<HTMLSelectElement>("riverType");
+  type.options.length = 0;
+  // the stored type is the English word a save keeps; the reader sees the word their interface says it by
+  for (const tier of RIVER_TIERS) {
+    type.options.add(new Option(t(RIVER_TIER_NAMES[tier], { context: "tier" }), RIVER_TIER_NAMES[tier]));
+  }
+  type.value = r.type;
   const groupSelect = ensureEl<HTMLSelectElement>("riverGroup");
   groupSelect.options.length = 0;
   for (const group of Object.keys(styles.rivers.groups)) {
@@ -300,8 +307,7 @@ function removeControlPoint(this: SVGCircleElement): void {
   drawCells(cells);
 }
 
-function changeType(this: HTMLInputElement): void {
-  if (!this.value.trim()) return;
+function changeType(this: HTMLSelectElement): void {
   Rivers.setType(getRiver().i, this.value);
   Layers.draw("labels");
 }

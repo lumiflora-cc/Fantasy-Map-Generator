@@ -1,4 +1,5 @@
 // The map entity an SVG element under the pointer stands for
+import { Pack } from "@/model/graph/pack-generator";
 import { ENTITY_TYPES, type EntityRef, type EntityType, MapEntities } from "@/model/map-entities";
 
 /** Layers whose elements carry their entity's id in a data attribute */
@@ -37,4 +38,22 @@ export function resolveTarget(target: Element | null): EntityRef | undefined {
     if (ref) return ref;
   }
   return undefined;
+}
+
+/** The range a point of the map stands for: a range's label stands for its own ground, a terrain icon for the cell it
+ * is drawn on. A point on neither stands for no range at all */
+export function rangeAt(target: Element | null): number | null {
+  const label = target?.closest("[data-layer=labels] text[data-label-type='range']");
+  if (label) return Number(label.getAttribute("data-id"));
+
+  const icon = target?.closest("[data-layer=relief] [data-id]");
+  if (!icon) return null;
+  // the drawn box is centred on the cell the icon stands on
+  const x = Number(icon.getAttribute("x")) + Number(icon.getAttribute("width")) / 2;
+  const y = Number(icon.getAttribute("y")) + Number(icon.getAttribute("height")) / 2;
+  const cell = Pack.findCell(x, y);
+  if (cell === undefined) return null;
+
+  const range = (pack.ranges ?? []).find(range => !range.removed && range.cells?.includes(cell));
+  return range?.i ?? null;
 }

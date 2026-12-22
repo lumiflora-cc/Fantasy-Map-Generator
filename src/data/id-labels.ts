@@ -34,6 +34,7 @@ export const LABEL_TYPE_LABELS: Record<LabelType, string> = {
   province: t("Province"),
   burg: t("Burg"),
   river: t("River"),
+  range: t("Mountain range"),
   route: t("Route"),
   added: t("Added")
 };
@@ -388,3 +389,15 @@ export const BATTLE_ACTION_LABELS: Record<string, string> = {
   flee: t("Fleeing"),
   build: t("Building")
 };
+
+/** A form of government as the interface says it, or the form's own name where it is not listed */
+export const getFormLabel = (formName?: string): string => (formName ? t(formName) : "");
+
+/** A burg, river or route group as the interface says it: the stored id where the group is the user's own */
+export const getGroupLabel = (group?: string): string => (group ? t(group) : "");
+
+/** The form a religion takes, such as Shamanism, as the interface says it */
+export const getReligionFormLabel = (form?: string): string => (form ? t(form) : "");
+
+/** A marker type as the interface says it; a type the user made up keeps its own name */
+export const getMarkerTypeLabel = (type?: string): string => (type ? t(type) : "");

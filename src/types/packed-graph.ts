@@ -3,6 +3,7 @@ import type { Measurer } from "@/model/annotations/measurers-generator";
 import type { Route } from "@/model/economy/routes-generator";
 import type { Feature } from "@/model/physical/features-generator";
 import type { Ice } from "@/model/physical/ice-generator";
+import type { Range } from "@/model/physical/ranges-generator";
 import type { ReliefIcon } from "@/model/physical/relief-generator";
 import type { River } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
@@ -59,6 +60,7 @@ export interface PackedGraph {
     p: [number, number][]; // vertex points
   };
   rivers: River[];
+  ranges: Range[];
   relief: ReliefIcon[];
   features: Feature[];
   burgs: Burg[];

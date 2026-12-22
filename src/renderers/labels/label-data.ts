@@ -1,13 +1,16 @@
 import type { AddedLabel } from "@/model/annotations/added-labels";
 import type { Label, LabelType } from "@/model/annotations/labels-generator";
 import type { Route } from "@/model/economy/routes-generator";
+import { RANGE_KIND_NAMES, type Range } from "@/model/physical/ranges-generator";
 import type { River } from "@/model/physical/river-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
 import type { LabelData } from "@/renderers/labels/labels";
+import { placeName, readsBySound, stateName } from "@/services/place-names";
 import type { Point } from "@/types/global";
+import { t } from "@/utils/i18n";
 import { fitStateLabel } from "./fit-state-label";
 
 /** A label without its geometry: what search and lists need, and all that is cheap to build */
@@ -29,6 +32,7 @@ function build(geometry: boolean): LabelData[] {
     added: collect(pack.addedLabels, buildAddedLabel, true),
     burg: collect(pack.burgs, buildBurgLabel, true),
     river: collect(pack.rivers, river => buildRiverLabel(river, geometry), true),
+    range: collect(pack.ranges ?? [], buildRangeLabel, true),
     route: collect(pack.routes, route => buildRouteLabel(route, geometry))
   };
   return Object.values(byType).flat();
@@ -54,7 +58,7 @@ function buildBurgLabel(burg: Burg): LabelData | undefined {
     ...burg.label,
     id: `burgLabel${burg.i}`,
     entityId: burg.i,
-    text: burg.label?.text ?? burg.name ?? "",
+    text: burg.label?.text ?? placeName(burg.name),
     type: "burg",
     group: burg.label?.group || burg.group || "burg",
     anchor: [burg.x, burg.y],
@@ -68,7 +72,7 @@ function buildProvinceLabel(province: Province): LabelData | undefined {
     ...province.label,
     id: `provinceLabel${province.i}`,
     entityId: province.i,
-    text: province.label?.text ?? province.name,
+    text: province.label?.text ?? placeName(province.name),
     type: "province",
     group: province.label?.group || "province",
     anchor: province.pole || pack.cells.p[province.center],
@@ -123,9 +127,37 @@ function buildRiverLabel(river: River, geometry: boolean): LabelData | undefined
   };
 }
 
-// a name that ends in its type already reads without it
+// a name that ends in its type already reads without it; the type is said in the interface language
 function getRiverName({ name, type }: River): string {
-  return name.toLowerCase().endsWith(type.toLowerCase()) ? name : `${name} ${type}`;
+  return sayWithKind(name, t(type, { context: "tier" })); // a river's word for its water reads shorter than the layer's
+}
+
+function buildRangeLabel(range: Range): LabelData | undefined {
+  if (!range.name) return undefined;
+  const anchor = pack.cells.p[range.peak];
+  if (!anchor) return undefined;
+  return {
+    ...range.label,
+    id: `rangeLabel${range.i}`,
+    entityId: range.i,
+    type: "range",
+    text: range.label?.text ?? getRangeName(range),
+    group: range.label?.group || "range",
+    anchor
+  };
+}
+
+// a rise of ground reads with the word its shape gives it, unless its name ends in one already
+function getRangeName({ name, kind }: Range): string {
+  return sayWithKind(name, t(RANGE_KIND_NAMES[kind]));
+}
+
+/** A name with the word for what it is after it: apart in a Latin tongue, joined in a script that writes no spaces
+ * between words of one name */
+function sayWithKind(name: string, kind: string): string {
+  const written = placeName(name);
+  if (!kind || written.toLowerCase().endsWith(kind.toLowerCase())) return written;
+  return readsBySound() ? `${written}${kind}` : `${written} ${kind}`;
 }
 
 function buildRouteLabel(route: Route, geometry: boolean): LabelData | undefined {
@@ -170,7 +202,8 @@ function isPlainText(label?: Label): boolean {
 // name mode is resolved by group name, the same way fitStateLabel resolves it
 function getStateName(state: State, group: string): string {
   const mode = options.map.labels.groups.find(option => option.name === group)?.mode || "auto";
-  return mode === "short" ? state.name : state.fullName || state.name;
+  if (mode === "short") return placeName(state.name);
+  return stateName(state.fullName || state.name, state.name, state.formName);
 }
 
 function formatPathPoints(pointLike: number[][]): Point[] {
