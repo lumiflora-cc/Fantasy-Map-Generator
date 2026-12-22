@@ -36,12 +36,15 @@ export interface Range {
 
 /** The height a cell has to reach to belong to a rise of ground: the line a name reads a mountain at */
 const MOUNTAIN_LINE = 62;
+/** Two summits join as one range only where the ground between them stays above this line: a valley below it
+ * separates them, however near they stand */
+const MERGE_LINE = 70;
 /** A rise of fewer cells is a stray bump: no name is given to it */
 const MIN_CELLS = 3;
 /** How much longer than wide a rise has to be to read as a range rather than a mountain */
 const RANGE_RATIO = 2;
 /** The share of the map's longer side one rise spreads over before a chain beside it takes its own name */
-const SPAN_SHARE = 0.12;
+const SPAN_SHARE = 0.09;
 
 /** What a rise of ground is made of: the cells it takes, and how many summits stand within it */
 interface Rise {
@@ -144,7 +147,10 @@ class RangesModule {
     });
     const beside = parts.map(() => new Set<number>());
     for (const [cell, index] of home) {
+      // only ground that stays high links two summits: a saddle lower than the merge line is a valley between them
+      if (h[cell] < MERGE_LINE) continue;
       for (const next of c[cell] ?? []) {
+        if (h[next] < MERGE_LINE) continue;
         const other = home.get(next);
         if (other === undefined || other === index) continue;
         beside[index].add(other);
