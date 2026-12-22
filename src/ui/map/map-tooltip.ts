@@ -16,6 +16,7 @@ import { ClimateDisplay } from "@/renderers/climate-display";
 import { goodBadge } from "@/renderers/draw-goods";
 import { Layers } from "@/renderers/layers";
 import { isDevelopmentOverlayShown } from "@/renderers/overlays/development-overlay";
+import { biomeName, placeName, stateName } from "@/services/place-names";
 import type { Good } from "@/types/economy";
 import type { Point } from "@/types/global";
 import { developmentTip } from "@/ui/development-view";
@@ -273,7 +274,14 @@ function getEmblemTip(target: SVGElement, parent: SVGElement, event: Event): str
   select(target).raise();
   select(parent).raise();
 
-  const name = "fullName" in element ? element.fullName || element.name : element.name;
+  const name =
+    type === "burg"
+      ? placeName(element.name)
+      : stateName(
+          ("fullName" in element ? element.fullName || element.name : element.name) ?? "",
+          element.name ?? "",
+          "formName" in element ? element.formName : undefined
+        );
   const emblem =
     type === "burg"
       ? t("{{name}} burg emblem", { name })
@@ -416,12 +424,12 @@ function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: b
   if (Layers.isOn("koppen") && isLand) return `${t("Climate")}: ${Koppen.getLabel(Koppen.getClass(cellId))}`;
   if (Layers.isOn("biomes") && isLand) {
     const biomeId = cells.biome[cellId];
-    return `${t("Biome")}: ${escapeHtml(options.map.biomes[biomeId].name)}`;
+    return `${t("Biome")}: ${escapeHtml(biomeName(options.map.biomes[biomeId].name))}`;
   }
   if (Layers.isOn("religions") && cells.religion[cellId]) {
     const religionId = cells.religion[cellId];
     const religion = pack.religions[religionId];
-    const name = religion.name;
+    const name = placeName(religion.name);
     if (religion.type === "Cult") return `${t("Cult")}: ${escapeHtml(name)}`;
     if (religion.type === "Heresy") return `${t("Heresy")}: ${escapeHtml(name)}`;
     if (religion.type === "Folk") return `${t("Folk religion")}: ${escapeHtml(name)}`;
@@ -430,14 +438,17 @@ function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: b
   if (cells.state[cellId] && (Layers.isOn("provinces") || Layers.isOn("states"))) {
     const stateId = cells.state[cellId];
     const provinceId = cells.province[cellId];
-    const province = provinceId ? `${pack.provinces[provinceId].fullName}, ` : "";
-    return province + pack.states[stateId].fullName;
+    const province = provinceId ? pack.provinces[provinceId] : undefined;
+    const state = pack.states[stateId];
+    const provinceText = province ? `${stateName(province.fullName, province.name, province.formName)}, ` : "";
+    return provinceText + stateName(state.fullName || state.name, state.name, state.formName);
   }
   if (Layers.isOn("cultures") && cells.culture[cellId]) {
     const cultureId = cells.culture[cellId];
     const culture = pack.cultures[cultureId];
     const ancestry = culture?.ancestry?.trim();
-    const name = ancestry ? `${culture.name} (${ancestry})` : culture?.name || "";
+    const written = placeName(culture?.name);
+    const name = ancestry ? `${written} (${placeName(ancestry)})` : written;
     return `${t("Culture")}: ${escapeHtml(name)}`;
   }
   if (Layers.isOn("cells")) return `${t("Cell")}: ${cellId} (${t("Grid")}: ${gridCellId})`;

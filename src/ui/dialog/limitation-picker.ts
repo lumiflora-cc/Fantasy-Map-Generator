@@ -1,5 +1,6 @@
 // Pick which entities (biomes, states, cultures, religions) something is limited to; an empty list allows all
 
+import { biomeName, stateName } from "@/services/place-names";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
 import { toast } from "@/ui/toasts";
@@ -45,10 +46,12 @@ export function pickLimitation({
     .filter(item => item.i && !item.removed)
     .sort((a, b) => (a.fullName || a.name).localeCompare(b.fullName || b.name));
 
+  const label = (item: LimitationItem) => (item.fullName ? stateName(item.fullName, item.name) : biomeName(item.name));
+
   const rows = entries.map(
     item => /* html */ `<div style="break-inside: avoid; display: flex; align-items: center; gap: .2em">
       ${badge ? badge(item) : `<span style="color:${escapeHtml(item.color ?? "")}">⬤</span>`}
-      ${checkbox(`limitation${item.i}`, escapeHtml(item.fullName || item.name), `data-i="${item.i}" ${allowed?.includes(item.i) || (!exact && !allowed?.length) ? "checked" : ""}`)}
+      ${checkbox(`limitation${item.i}`, escapeHtml(label(item)), `data-i="${item.i}" ${allowed?.includes(item.i) || (!exact && !allowed?.length) ? "checked" : ""}`)}
     </div>`
   );
   const columns = Math.min(4, Math.ceil(entries.length / ROWS_PER_COLUMN));

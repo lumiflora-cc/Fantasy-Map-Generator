@@ -22,16 +22,20 @@ export function placeName(name: string | undefined): string {
 /** A form of government, a group or a kind as the interface says it, or the id itself where it is the user's own */
 export const formName = (form: string | undefined): string => (form ? t(form) : "");
 
-/** A state as the interface names it: its name read in the interface's script and its form after it, so a land is
- * "Kingdom of West" in English and "West王国" in a script of its own. A form the map does not list leaves the stored
- * full name to say what the land is */
+/** A state or a province as the interface names it: its name read in the interface's script and its form after it,
+ * so a land is "Kingdom of West" in a Latin tongue and "West王国" in a script of its own. A form the map cannot say
+ * leaves the stored full name to say what the land is */
 export function stateName(full: string, name: string, form?: string): string {
+  // a Latin tongue keeps the author's own wording: "Kalikian Despotate" is not "Despotate of Kalikia"
+  if (!readsBySound()) return full || placeName(name);
   const written = placeName(name);
   const said = form ? formName(form) : "";
-  // a form the map cannot say leaves the name the author stored, which already holds the whole of it
   if (!said) return placeName(full || written);
-  return readsBySound() ? `${written}${said}` : `${said} of ${written}`;
+  return `${written}${said}`;
 }
+
+/** A biome as the interface names it, a biome the user renamed keeping the name they gave it */
+export const biomeName = (name: string | undefined): string => (name ? t(name) : "");
 
 /** The words a generated marker name ends in, longest first: a marker says what it is after the place it stands by */
 const MARKER_KINDS = [
