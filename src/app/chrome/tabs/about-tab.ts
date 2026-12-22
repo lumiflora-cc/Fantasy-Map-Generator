@@ -93,16 +93,6 @@ const TEMPLATE = /* html */ `
   <p>
     ${t("Thanks for all supporters on {{- patreon}}!", { patreon: `<a id="supportersLink" data-tip="${t("Click to see list of supporters")}">Patreon</a>` })}
   </p>
-  <div style="display: flex; justify-content: center; padding: 0.4em; font-family: cursive">
-    <a href="https://u24.gov.ua/" style="width: 80%" data-tip="${t("Support Ukraine")}" target="_blank">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200">
-        <rect width="100%" height="100%" fill="#005bbb"></rect>
-        <rect y="50%" width="100%" height="50%" fill="#ffd500"></rect>
-        <text x="50%" text-anchor="middle" font-size="5em" y="32%" fill="#f5f5f5">${t("Support Ukraine")}</text>
-        <text x="50%" text-anchor="middle" font-size="4em" y="78%" fill="#005bdd">u24.gov.ua</text>
-      </svg>
-    </a>
-  </div>
   <div style="text-align: left">
     <p>${t("Check out our other projects")}:</p>
     <div>• <a href="https://armoria.azgaarsfmg.com/" target="_blank">Armoria</a>: ${t("a tool for creating coats of arms")}</div>
