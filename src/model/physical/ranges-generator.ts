@@ -36,9 +36,6 @@ export interface Range {
 
 /** The height a cell has to reach to belong to a rise of ground: the line a name reads a mountain at */
 const MOUNTAIN_LINE = 62;
-/** The ground one name can carry: a mass of mountain ground is read as about this many cells per range, so a chain
- * long enough for several names takes several, and a mass of one name's worth takes one */
-const RANGE_CELLS = 70;
 /** A rise of fewer cells is a stray bump: no name is given to it */
 const MIN_CELLS = 3;
 /** How much longer than wide a rise has to be to read as a range rather than a mountain */
@@ -51,7 +48,7 @@ interface Rise {
 }
 
 class RangesModule {
-  /** Fill the map's ranges: the ground above the mountain line, gathered into the chains a map can name, then named */
+  /** Fill the map's ranges: the ground above the mountain line, one rise per mass that stands together, then named */
   generate(): void {
     const locked = (pack.ranges ?? []).filter(range => range?.lock && !range.removed);
     const rises = this.divide();
@@ -115,60 +112,43 @@ class RangesModule {
     return this.gather(grouped);
   }
 
-  /** The summits' ground gathered into the rises a map can name. The ground of a summit is the ground that drains to
-   * it, so its edges follow the ridges and valleys themselves; a rise then takes in the smaller ground beside it
-   * until it carries about RANGE_CELLS, which leaves a long chain of peaks with several names and one massif with one */
+  /** The rises of ground: the mountain ground that stands together is one rise, and ground broken apart by a valley
+   * below the mountain line is another. One mass, one name, however many summits stand on it */
   private gather(grouped: Map<number, number[]>): Rise[] {
     const { h, c } = pack.cells;
 
-    // the ground of each summit, and the summit it stands highest at
-    const parts = [...grouped.values()].map(cells => {
+    // where the summits stand, to say how many a rise carries
+    const summits = new Set<number>();
+    for (const cells of grouped.values()) {
       let peak = cells[0];
       for (const cell of cells) if (h[cell] > h[peak]) peak = cell;
-      return { cells, peak };
-    });
-
-    // which summit's ground each high cell lies in, and which grounds stand beside which
-    const home = new Map<number, number>();
-    parts.forEach((part, index) => {
-      for (const cell of part.cells) home.set(cell, index);
-    });
-    const beside = parts.map(() => new Set<number>());
-    for (const [cell, index] of home) {
-      for (const next of c[cell] ?? []) {
-        const other = home.get(next);
-        if (other === undefined || other === index) continue;
-        beside[index].add(other);
-        beside[other].add(index);
-      }
+      summits.add(peak);
     }
 
-    // the tallest summit starts a rise, and the grounds beside it join while the rise has room for them
-    const taken = new Uint8Array(parts.length);
-    const byHeight = parts.map((_, index) => index).sort((a, b) => h[parts[b].peak] - h[parts[a].peak]);
+    // walk each mass of ground above the mountain line: a cell below the line breaks the ground in two
+    const seen = new Uint8Array(h.length);
     const rises: Rise[] = [];
 
-    for (const start of byHeight) {
-      if (taken[start]) continue;
-      taken[start] = 1;
-      const members = [start];
-      let load = parts[start].cells.length;
+    for (let start = 0; start < h.length; start++) {
+      if (h[start] < MOUNTAIN_LINE || seen[start]) continue;
+      const cells: number[] = [];
       const queue = [start];
+      seen[start] = 1;
 
       while (queue.length) {
-        const from = queue.shift()!;
-        for (const next of beside[from]) {
-          if (taken[next]) continue;
-          if (load + parts[next].cells.length > RANGE_CELLS) continue; // no room for another ground
-          taken[next] = 1;
-          members.push(next);
-          load += parts[next].cells.length;
+        const cell = queue.pop()!;
+        cells.push(cell);
+        for (const next of c[cell] ?? []) {
+          if (h[next] < MOUNTAIN_LINE || seen[next]) continue;
+          seen[next] = 1;
           queue.push(next);
         }
       }
 
-      const cells = members.flatMap(index => parts[index].cells);
-      if (cells.length >= MIN_CELLS) rises.push({ cells, summits: members.length });
+      if (cells.length < MIN_CELLS) continue;
+      let standing = 0;
+      for (const cell of cells) if (summits.has(cell)) standing++;
+      rises.push({ cells, summits: Math.max(standing, 1) });
     }
 
     return rises;
